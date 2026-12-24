@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="page-map">
   <header>
     <h1>PokeLids' <span>Trak</span></h1>
     <button id="themeToggle" type="button" aria-label="Toggle theme"><img src="assets/darkmode.png" alt=""></button>
@@ -24,16 +24,176 @@
     <a href="about.html" aria-label="About"><i data-icon="dex"></i><span class="nav-long">About</span><span class="nav-short">About</span></a>
   </nav>
   <main>
-    <h2 class="page-title">Prefectures</h2>
-    <div id="prefList" class="pref-list"></div>
+    <div class="map-intro">
+      <img src="assets/logo.png" alt="">
+      <h2>Choose a region</h2>
+    </div>
+    <div class="map-area">
+      <div id="mapStage" class="map-stage"></div>
+    </div>
+    <dialog id="regionDialog" class="region-dialog" aria-labelledby="regionName">
+      <div class="region-head">
+        <div>
+          <h2 id="regionName"></h2>
+          <p id="regionStats"></p>
+        </div>
+        <button id="closeRegion" type="button" class="detail-btn secondary" aria-label="Close"><i data-icon="close"></i></button>
+      </div>
+      <div id="regionLids" class="region-lids" tabindex="-1"></div>
+    </dialog>
   </main>
   <script src="data.js"></script>
+  <script src="map.js"></script>
   <script src="app.js"></script>
   <script>
-    var prefs = getPrefectures();
-    byId('prefList').innerHTML = prefs.map(function(p) {
-      return '<a class="pref-card" href="index.html?pref=' + encodeURIComponent(p.name) + '"><i class="pref-icon">' + icon('pin') + '</i><div><h3>' + p.name + '</h3><div class="count">' + p.count + (p.count === 1 ? ' Lid' : ' Lids') + '</div></div></a>';
-    }).join('');
+    var map = window.JAPAN_MAP;
+    var cols = map.rows[0].length, rows = map.rows.length;
+    var stage = byId('mapStage');
+    var dialog = byId('regionDialog');
+    var regionOf = {};
+    map.regions.forEach(function(r) {
+      r.prefectures.forEach(function(p) { regionOf[p] = r.id; });
+    });
+
+    function prefAt(x, y) {
+      return map.prefectures[(map.rows[y] || '')[x]];
+    }
+
+    function drawMap() {
+      var land = '', fill = {}, border = {}, coast = {};
+      for (var y = 0; y < rows; y++) {
+        for (var x = 0; x < cols; x++) {
+          var p = prefAt(x, y);
+          if (!p) continue;
+          var r = regionOf[p], cell = 'M' + x + ' ' + y + 'h1v1h-1z';
+          land += cell;
+          fill[r] = (fill[r] || '') + cell;
+          [[prefAt(x, y - 1), x, y, 'h1'], [prefAt(x, y + 1), x, y + 1, 'h1'],
+           [prefAt(x - 1, y), x, y, 'v1'], [prefAt(x + 1, y), x + 1, y, 'v1']].forEach(function(e) {
+            if (e[0] === p) return;
+            // thin line between prefectures, thick line around the region
+            var lines = e[0] && regionOf[e[0]] === r ? border : coast;
+            lines[r] = (lines[r] || '') + 'M' + e[1] + ' ' + e[2] + e[3];
+          });
+        }
+      }
+      var b = map.inset;
+      stage.style.setProperty('--ratio', cols / rows);
+      stage.innerHTML = '<svg viewBox="0 0 ' + cols + ' ' + rows + '" aria-hidden="true">' +
+        '<rect class="map-inset" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '"/>' +
+        '<path class="map-shadow" d="' + land + '"/>' +
+        map.regions.map(function(r) {
+          return '<g data-region="' + r.id + '"><path fill="' + r.color + '" d="' + fill[r.id] + '"/>' +
+            '<path class="map-border" d="' + border[r.id] + '"/><path class="map-coast" d="' + coast[r.id] + '"/></g>';
+        }).join('') + '</svg>' +
+        map.regions.map(function(r) {
+          return '<button type="button" class="map-label" data-region="' + r.id + '" style="--color:' + r.color +
+            ';left:' + (r.label[0] / cols * 100) + '%;top:' + (r.label[1] / rows * 100) + '%">' + r.name.join('<br>') + '</button>';
+        }).join('');
+    }
+
+    // Region under the pointer: its label, its land, or the closest land within a fingertip
+    function regionAt(e) {
+      var label = e.target.closest('.map-label');
+      if (label) return label.dataset.region;
+      var box = stage.getBoundingClientRect(), scale = box.width / cols;
+      var px = (e.clientX - box.left) / scale, py = (e.clientY - box.top) / scale;
+      var best = null, bestDist = 20 / scale, reach = Math.ceil(bestDist);
+      for (var y = Math.floor(py) - reach; y <= py + reach; y++) {
+        for (var x = Math.floor(px) - reach; x <= px + reach; x++) {
+          var d = Math.hypot(x + .5 - px, y + .5 - py);
+          if (d < bestDist && prefAt(x, y)) { best = regionOf[prefAt(x, y)]; bestDist = d; }
+        }
+      }
+      return best;
+    }
+
+    function highlight(id) {
+      stage.style.cursor = id ? 'pointer' : '';
+      stage.querySelectorAll('[data-region]').forEach(function(el) {
+        el.classList.toggle('active', el.dataset.region === id);
+      });
+    }
+
+    function renderRegion(region) {
+      var all = window.ALL_MANHOLES.filter(function(m) { return regionOf[m.prefecture] === region.id; });
+      var visited = all.filter(function(m) { return isVisited(m.id); }).length;
+      dialog.style.setProperty('--color', region.color);
+      byId('regionName').textContent = region.name.join(' & ');
+      byId('regionStats').textContent = visited + ' of ' + all.length + ' visited';
+      byId('regionLids').innerHTML = '';
+      region.prefectures.forEach(function(name) {
+        var list = all.filter(function(m) { return m.prefecture === name; });
+        if (!list.length) return;
+        var section = document.createElement('section');
+        section.innerHTML = '<h3>' + name + '<span>' + list.length + '</span></h3><div class="lid-grid"></div>';
+        renderGrid(section.lastChild, list);
+        byId('regionLids').appendChild(section);
+      });
+    }
+
+    // The open region lives in the URL (#kanto), so Back closes the popup and
+    // returning from a lid opens it again
+    var openedHere = false;
+
+    function syncDialog() {
+      var region = map.regions.find(function(r) { return '#' + r.id === window.location.hash; });
+      highlight(region ? region.id : null);
+      if (region) {
+        renderRegion(region);
+        if (!dialog.open) dialog.showModal();
+        byId('regionLids').scrollTop = 0;
+      } else {
+        openedHere = false;
+        if (dialog.open) dialog.close();
+      }
+    }
+
+    function openRegion(id) {
+      openedHere = true;
+      window.location.hash = id;
+    }
+
+    function closeRegion() {
+      if (openedHere) {
+        history.back();
+      } else {
+        history.replaceState(null, '', window.location.pathname);
+        syncDialog();
+      }
+    }
+
+    stage.addEventListener('click', function(e) {
+      var id = regionAt(e);
+      if (id) openRegion(id);
+    });
+    stage.addEventListener('pointermove', function(e) {
+      if (e.pointerType === 'mouse') highlight(regionAt(e));
+    });
+    stage.addEventListener('pointerleave', function() {
+      if (!dialog.open) highlight(null);
+    });
+    stage.addEventListener('focusin', function(e) {
+      if (e.target.matches(':focus-visible')) highlight(e.target.dataset.region);
+    });
+    byId('closeRegion').addEventListener('click', closeRegion);
+    dialog.addEventListener('cancel', function(e) {
+      e.preventDefault();
+      closeRegion();
+    });
+    dialog.addEventListener('click', function(e) {
+      if (e.target === dialog) closeRegion();
+    });
+    window.addEventListener('hashchange', syncDialog);
+    window.addEventListener('pageshow', function(e) {
+      if (!e.persisted || !dialog.open) return;
+      var top = byId('regionLids').scrollTop;
+      syncDialog();
+      byId('regionLids').scrollTop = top;
+    });
+
+    drawMap();
+    syncDialog();
   </script>
 </body>
 </html>

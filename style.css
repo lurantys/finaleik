@@ -253,8 +253,7 @@ main {
   padding: 0 3px;
 }
 
-.card,
-.pref-card {
+.card {
   color: var(--text);
   background: var(--surface);
   box-shadow: var(--frame);
@@ -321,30 +320,253 @@ main {
   margin: 0 auto 24px;
 }
 
-/* Prefectures */
+/* Prefecture map: fills the screen below the header */
 
-.pref-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 20px;
-  padding: 0 3px;
-}
-
-.pref-card {
+.page-map {
+  --sea: #d3eaf7;
+  --wave: #bfdff1;
   display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
-.pref-card h3 {
-  font-size: 15px;
+[data-theme="dark"] .page-map {
+  --sea: #161616;
+  --wave: #222;
+}
+
+.page-map main {
+  flex: 1;
+  display: flex;
+  width: 100%;
+  max-width: none;
+  min-height: 420px;
+  padding: 20px;
+  background: var(--sea) radial-gradient(var(--wave) 2px, transparent 2px) 0 0 / 16px 16px;
+}
+
+.map-intro {
+  flex: 0 0 24%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.map-intro img {
+  width: 220px;
+  max-width: 100%;
+}
+
+.map-intro h2 {
+  font-size: 18px;
   font-weight: 400;
 }
 
-.pref-card .count {
+/* The stage is the largest box with the map's proportions that fits this area */
+.map-area {
+  flex: 1 1 0px; /* a unitless basis collapses the container units below on phones */
+  min-width: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.map-stage {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.map-stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  shape-rendering: crispEdges;
+}
+
+.map-inset {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: .4;
+  stroke-dasharray: 1.5 1.5;
+}
+
+.map-shadow {
+  fill: rgba(0, 0, 0, .35);
+  transform: translate(1px, 1.4px);
+}
+
+.map-border,
+.map-coast {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: .5;
+  stroke-linecap: square;
+}
+
+.map-border {
+  stroke-width: .3;
+  opacity: .45;
+}
+
+.map-stage g.active {
+  transform: translate(-1px, -1.4px);
+  filter: brightness(1.12);
+}
+
+.map-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  padding: 8px 14px 12px;
+  border: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--surface);
+  box-shadow: inset 0 -5px 0 var(--color), var(--frame);
+}
+
+.map-label.active {
+  background: var(--color);
+  color: var(--ink);
+}
+
+/* Region popup */
+
+.region-dialog {
+  width: min(960px, 100vw - 40px);
+  height: min(760px, 100vh - 60px);
+  margin: auto;
+  border: 0;
+  overflow: visible;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--frame);
+}
+
+.region-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: pop .18s steps(4);
+}
+
+@keyframes pop {
+  from { transform: scale(.85); opacity: 0; }
+}
+
+.region-dialog::backdrop {
+  background: rgba(0, 0, 0, .55);
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.region-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  color: var(--ink);
+  background: var(--color);
+  border-bottom: var(--px) solid var(--line);
+}
+
+.region-head h2 {
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.region-head p {
   font-size: 11px;
+}
+
+.region-head .detail-btn {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.region-head .icon {
+  margin-top: 0;
+}
+
+.region-lids {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  padding: 0 16px 24px;
+}
+
+/* Full-width line between prefectures */
+.region-lids section + section {
+  margin: 0 -16px;
+  padding: 0 16px;
+  border-top: var(--px) solid var(--line);
+}
+
+.region-lids h3 {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -16px;
+  padding: 14px 16px 8px;
+  font-size: 15px;
+  font-weight: 400;
+  background: var(--surface);
+}
+
+.region-lids h3 span {
   color: var(--muted);
+}
+
+.lid-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 16px 12px;
+  padding: 6px 0 14px;
+}
+
+.lid-grid .card {
+  padding: 4px;
+  background: none;
+  box-shadow: none;
+}
+
+.lid-grid .card .info {
+  padding-top: 6px;
+}
+
+.lid-grid .card .name {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.lid-grid .card .pref {
+  display: none;
+}
+
+.lid-grid .card .caught {
+  top: 0;
+  right: 0;
 }
 
 /* Buttons */
@@ -517,13 +739,11 @@ main {
   }
 
   .card,
-  .pref-card,
   #themeToggle {
     transition: transform .15s steps(3);
   }
 
   .card:hover,
-  .pref-card:hover,
   #themeToggle:hover {
     --line: var(--link);
     transform: translateY(-4px);
@@ -537,6 +757,7 @@ main {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }
 
@@ -668,9 +889,49 @@ main {
     letter-spacing: 0;
   }
 
-  .pref-list {
-    grid-template-columns: 1fr;
-    gap: 14px;
+  .page-map main {
+    flex-direction: column;
+    padding: 12px 10px calc(var(--tabbar) + 12px);
+  }
+
+  .map-intro {
+    flex: none;
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .map-intro img {
+    width: 64px;
+  }
+
+  .map-intro h2 {
+    font-size: 14px;
+  }
+
+  .map-label {
+    padding: 5px 8px 9px;
+    font-size: 9px;
+  }
+
+  .region-dialog {
+    width: calc(100vw - 20px);
+    height: calc(100vh - 40px);
+    height: calc(100dvh - 40px);
+    max-width: none;
+    max-height: none;
+  }
+
+  .region-head h2 {
+    font-size: 15px;
+  }
+
+  .lid-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 6px;
+  }
+
+  .lid-grid .card .name {
+    font-size: 9px;
   }
 
   .about-layout {
@@ -693,5 +954,29 @@ main {
 
   .detail-right .detail-btn {
     display: flex;
+  }
+}
+
+/* Phones held sideways */
+
+@media (max-height: 500px) {
+  .page-map main {
+    min-height: 330px;
+    padding-top: 8px;
+    padding-bottom: calc(var(--tabbar) + 8px);
+  }
+
+  .map-intro img {
+    width: 120px;
+  }
+
+  .map-label {
+    padding: 3px 7px 7px;
+    font-size: 8px;
+  }
+
+  .region-dialog {
+    height: calc(100vh - 20px);
+    height: calc(100dvh - 20px);
   }
 }
