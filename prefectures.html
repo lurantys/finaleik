@@ -6,21 +6,22 @@
   <meta property="og:description" content="Browse, search, and locate all Pokemon manhole covers">
   <meta property="og:image" content="assets/logo.png">
   <link rel="icon" href="assets/logo.png">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
   <title>Prefectures - PokeLids' Trak</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <h1>PokeLids' <span>Trak</span></h1>
-    <img id="themeToggle" src="assets/darkmode.png" alt="Toggle theme">
+    <button id="themeToggle" type="button" aria-label="Toggle theme"><img src="assets/darkmode.png" alt=""></button>
   </header>
   <nav>
-    <a href="index.html">All</a>
-    <a href="prefectures.html" class="active">Prefectures</a>
-    <a href="collection.html">Collection</a>
-    <a href="about.html">About</a>
+    <a href="index.html" aria-label="All"><i data-icon="ball"></i><span class="nav-long">All</span><span class="nav-short">All</span></a>
+    <a href="prefectures.html" class="active" aria-current="page" aria-label="Prefectures"><i data-icon="pin"></i><span class="nav-long">Prefectures</span><span class="nav-short">Prefs</span></a>
+    <a href="collection.html" aria-label="Collection"><i data-icon="bag"></i><span class="nav-long">Collection</span><span class="nav-short">Mine</span></a>
+    <a href="about.html" aria-label="About"><i data-icon="dex"></i><span class="nav-long">About</span><span class="nav-short">About</span></a>
   </nav>
   <main>
     <h2 class="page-title">Prefectures</h2>
@@ -31,12 +32,8 @@
   <script>
     var prefs = getPrefectures();
     byId('prefList').innerHTML = prefs.map(function(p) {
-      return '<div class="pref-card" data-pref="' + p.name + '"><h3>' + p.name + '</h3><div class="count">' + p.count + ' Pok\u00e9 Lids</div></div>';
+      return '<a class="pref-card" href="index.html?pref=' + encodeURIComponent(p.name) + '"><i class="pref-icon">' + icon('pin') + '</i><div><h3>' + p.name + '</h3><div class="count">' + p.count + (p.count === 1 ? ' Lid' : ' Lids') + '</div></div></a>';
     }).join('');
-    byId('prefList').addEventListener('click', function(e) {
-      var card = e.target.closest('.pref-card');
-      if (card) goToIndex(card.dataset.pref);
-    });
   </script>
 </body>
 </html>

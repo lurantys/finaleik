@@ -2,6 +2,35 @@ function qs(s){return document.querySelector(s)}
 function qsa(s){return document.querySelectorAll(s)}
 function byId(s){return document.getElementById(s)}
 
+// Pixel icons. # = outline, r = red, y = yellow, w = white.
+// Single-color icons follow the text color; multicolor ones keep a dark outline.
+var ICONS = {
+  ball: ['....####....','..##rrrr##..','.#rrrrrrrr#.','.#rrrrrrrr#.','#rrrr##rrrr#','#####ww#####','#####ww#####','#wwww##wwww#','.#wwwwwwww#.','.#wwwwwwww#.','..##wwww##..','....####....'],
+  pin: ['....####....','..##rrrr##..','..#rrrrrr#..','.#rrr##rrr#.','.#rr#ww#rr#.','.#rr#ww#rr#.','.#rrr##rrr#.','..#rrrrrr#..','...#rrrr#...','...#rrrr#...','....#rr#....','.....##.....'],
+  bag: ['....####....','...#....#...','..########..','.#yyyyyyyy#.','.#yyyyyyyy#.','.##########.','.#yyy##yyy#.','.#yyy##yyy#.','.#yyyyyyyy#.','.#yyyyyyyy#.','.#yyyyyyyy#.','..########..'],
+  dex: ['.##########.','#rrrrrrrrrr#','#rwwryrrrrr#','#rwwrrrrrrr#','#rrrrrrrrrr#','#r########r#','#r#wwwwww#r#','#r#wwwwww#r#','#r#wwwwww#r#','#r########r#','#rrrrrrrrrr#','.##########.'],
+  search: ['...####.....','.##....##...','.#......#...','#........#..','#........#..','#........#..','#........#..','.#......#...','.##....###..','...####.###.','.........###','..........#.'],
+  check: ['............','..........##','.........###','........###.','.......###..','##....###...','###..###....','.######.....','..####......','...##.......','............','............'],
+  back: ['............','.....##.....','....###.....','...###......','..###.......','.###########','.###########','..###.......','...###......','....###.....','.....##.....','............'],
+  out: ['.....#######','.....#######','.........###','........####','.......###.#','##....###...','##...###....','##..###.....','##...#...##.','##.......##.','###########.','###########.'],
+  trash: ['....####....','....#..#....','############','............','.##########.','.#.##.##.##.','.#.##.##.##.','.#.##.##.##.','.#.##.##.##.','.#.##.##.##.','.##########.','..########..']
+};
+var ICON_COLORS = {'#':'#2b2020', r:'#ee4b3a', y:'#ffd84d', w:'#fff'};
+
+function icon(name){
+  var paths = {};
+  ICONS[name].forEach(function(row, y){
+    row.split('').forEach(function(c, x){
+      if(c !== '.') paths[c] = (paths[c] || '') + 'M'+x+' '+y+'h1v1h-1z';
+    });
+  });
+  return '<svg class="icon" viewBox="0 0 12 12" aria-hidden="true">' +
+    Object.keys(paths).map(function(c, i, all){
+      return '<path fill="'+(all.length === 1 ? 'currentColor' : ICON_COLORS[c])+'" d="'+paths[c]+'"/>';
+    }).join('') + '</svg>';
+}
+qsa('[data-icon]').forEach(function(el){ el.outerHTML = icon(el.dataset.icon); });
+
 function getUrlParam(name){
   var p = new URLSearchParams(window.location.search);
   return p.get(name);
@@ -40,25 +69,16 @@ function renderGrid(container, list){
   var visited = getVisited();
   container.innerHTML = list.map(function(m){
     var v = visited.indexOf(String(m.id)) !== -1;
-    return '<div class="card'+(v?' visited':'')+'" data-id="'+m.id+'">' +
-      '<img src="'+m.image+'" alt="'+m.name+'" loading="lazy">' +
+    return '<a class="card'+(v?' visited':'')+'" href="detail.html?id='+m.id+'">' +
+      (v?'<span class="caught" role="img" aria-label="Visited">'+icon('ball')+'</span>':'') +
+      '<img src="'+m.image+'" alt="" loading="lazy">' +
       '<div class="info"><div class="name">'+m.name+'</div>' +
-      '<div class="pref">'+m.prefecture+'</div></div></div>';
+      '<div class="pref">'+m.prefecture+'</div></div></a>';
   }).join('');
 }
 
 function renderStats(el, filtered, total){
   el.textContent = filtered + ' of ' + total + ' (' + getVisited().length + ' visited)';
-}
-
-function goToDetail(id){
-  window.location.href = 'detail.html?id=' + id;
-}
-
-function goToIndex(pref){
-  var url = 'index.html';
-  if(pref) url += '?pref=' + encodeURIComponent(pref);
-  window.location.href = url;
 }
 
 // Prefecture filter dropdown builder
@@ -75,7 +95,7 @@ function setTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem('theme', theme);
   var el = byId('themeToggle');
-  if (el) el.src = theme === 'dark' ? 'assets/lightmode.png' : 'assets/darkmode.png';
+  if (el) el.querySelector('img').src = theme === 'dark' ? 'assets/lightmode.png' : 'assets/darkmode.png';
 }
 
 function toggleTheme() {

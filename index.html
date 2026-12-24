@@ -6,26 +6,30 @@
   <meta property="og:description" content="Browse, search, and locate all Pokemon manhole covers">
   <meta property="og:image" content="assets/logo.png">
   <link rel="icon" href="assets/logo.png">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
   <title>PokeLids' Trak</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="page-index">
   <header>
     <h1>PokeLids' <span>Trak</span></h1>
-    <img id="themeToggle" src="assets/darkmode.png" alt="Toggle theme">
+    <button id="themeToggle" type="button" aria-label="Toggle theme"><img src="assets/darkmode.png" alt=""></button>
   </header>
   <nav>
-    <a href="index.html" class="active">All</a>
-    <a href="prefectures.html">Prefectures</a>
-    <a href="collection.html">Collection</a>
-    <a href="about.html">About</a>
+    <a href="index.html" class="active" aria-current="page" aria-label="All"><i data-icon="ball"></i><span class="nav-long">All</span><span class="nav-short">All</span></a>
+    <a href="prefectures.html" aria-label="Prefectures"><i data-icon="pin"></i><span class="nav-long">Prefectures</span><span class="nav-short">Prefs</span></a>
+    <a href="collection.html" aria-label="Collection"><i data-icon="bag"></i><span class="nav-long">Collection</span><span class="nav-short">Mine</span></a>
+    <a href="about.html" aria-label="About"><i data-icon="dex"></i><span class="nav-long">About</span><span class="nav-short">About</span></a>
   </nav>
   <main>
     <div class="controls">
-      <input id="search" type="text" placeholder="Search by name or prefecture..." autocomplete="off">
-      <select id="prefFilter"></select>
+      <label class="search-box">
+        <i data-icon="search"></i>
+        <input id="search" type="search" placeholder="Search lids..." aria-label="Search by name or prefecture" autocomplete="off">
+      </label>
+      <select id="prefFilter" aria-label="Filter by prefecture"></select>
     </div>
     <div id="stats"></div>
     <div id="grid"></div>
@@ -45,15 +49,12 @@
           (!p || m.prefecture === p);
       });
       renderGrid(byId('grid'), filtered);
+      if (!filtered.length) byId('grid').innerHTML = '<div class="empty-collection"><p>No lids found!</p></div>';
       renderStats(byId('stats'), filtered.length, all.length);
     }
 
     byId('search').addEventListener('input', filter);
     byId('prefFilter').addEventListener('change', filter);
-    byId('grid').addEventListener('click', function(e) {
-      var card = e.target.closest('.card');
-      if (card) goToDetail(card.dataset.id);
-    });
 
     buildPrefFilter(byId('prefFilter'), pref || '');
     if (pref) byId('prefFilter').value = pref;

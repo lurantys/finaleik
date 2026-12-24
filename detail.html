@@ -6,21 +6,22 @@
   <meta property="og:description" content="Browse, search, and locate all Pokemon manhole covers">
   <meta property="og:image" content="assets/logo.png">
   <link rel="icon" href="assets/logo.png">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
   <title>PokeLids' Trak</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <h1>PokeLids' <span>Trak</span></h1>
-    <img id="themeToggle" src="assets/darkmode.png" alt="Toggle theme">
+    <button id="themeToggle" type="button" aria-label="Toggle theme"><img src="assets/darkmode.png" alt=""></button>
   </header>
   <nav>
-    <a href="index.html">All</a>
-    <a href="prefectures.html">Prefectures</a>
-    <a href="collection.html">Collection</a>
-    <a href="about.html">About</a>
+    <a href="index.html" aria-label="All"><i data-icon="ball"></i><span class="nav-long">All</span><span class="nav-short">All</span></a>
+    <a href="prefectures.html" aria-label="Prefectures"><i data-icon="pin"></i><span class="nav-long">Prefectures</span><span class="nav-short">Prefs</span></a>
+    <a href="collection.html" aria-label="Collection"><i data-icon="bag"></i><span class="nav-long">Collection</span><span class="nav-short">Mine</span></a>
+    <a href="about.html" aria-label="About"><i data-icon="dex"></i><span class="nav-long">About</span><span class="nav-short">About</span></a>
   </nav>
   <main>
     <div id="detail-content"></div>
@@ -33,28 +34,40 @@
     var dc = byId('detail-content');
 
     if (!m) {
-      dc.innerHTML = '<p style="text-align:center;padding:40px;color:#888">Manhole not found. <a href="index.html" class="detail-btn secondary" style="display:inline-block;margin-top:12px">Go back</a></p>';
+      dc.innerHTML = '<div class="empty-collection"><p>Manhole not found.</p><a href="index.html" class="detail-btn secondary">' + icon('back') + 'Go back</a></div>';
     } else {
       document.title = m.name + ' - PokeLids\' Trak';
-      var visited = isVisited(id);
-      var left = '<div class="detail-left"><img src="' + m.image + '" alt="' + m.name + '">' +
+      var left = '<div class="detail-left"><img src="' + m.image + '" alt="' + m.name + ' manhole cover">' +
         '<h2>' + m.name + '</h2>' +
-        '<p class="pref-label">' + m.prefecture + '</p>' +
-        '<div style="display:flex;gap:8px;margin-top:12px">' +
-        '<a href="#" id="toggleVisit" class="detail-btn ' + (visited ? 'secondary' : 'primary') + '">' + (visited ? '✓ Visited' : 'Mark visited') + '</a>' +
-        '<a href="index.html" class="detail-btn secondary">&larr; Back</a></div></div>';
+        '<p class="pref-label">' + icon('pin') + m.prefecture + '</p>' +
+        '<div class="btn-row"><button type="button" id="toggleVisit"></button>' +
+        '<a href="index.html" id="back" class="detail-btn secondary">' + icon('back') + 'Back</a></div></div>';
       var right = '';
       if (m.lat && m.lng) {
         right = '<div class="detail-right">' +
-          '<div class="map-wrap"><iframe src="https://www.google.com/maps?q=' + m.lat + ',' + m.lng + '&z=15&output=embed" allowfullscreen loading="lazy"></iframe></div>' +
-          '<a class="detail-btn primary" href="https://www.google.com/maps?q=' + m.lat + ',' + m.lng + '" target="_blank" rel="noopener">Open in Google Maps</a></div>';
+          '<div class="map-wrap"><iframe src="https://www.google.com/maps?q=' + m.lat + ',' + m.lng + '&z=15&output=embed" title="Map of ' + m.name + '" allowfullscreen loading="lazy"></iframe></div>' +
+          '<a class="detail-btn primary" href="https://www.google.com/maps?q=' + m.lat + ',' + m.lng + '" target="_blank" rel="noopener">' + icon('out') + 'Open in Google Maps</a></div>';
       }
       dc.innerHTML = '<div class="detail-layout">' + left + right + '</div>';
-      byId('toggleVisit').addEventListener('click', function(e) {
-        e.preventDefault();
+
+      function renderVisitButton() {
+        var visited = isVisited(id);
+        var btn = byId('toggleVisit');
+        btn.className = 'detail-btn ' + (visited ? 'visited' : 'primary');
+        btn.innerHTML = icon(visited ? 'check' : 'ball') + (visited ? 'Visited' : 'Mark visited');
+      }
+      byId('toggleVisit').addEventListener('click', function() {
         toggleVisited(id);
-        this.textContent = isVisited(id) ? '✓ Visited' : 'Mark visited';
-        this.className = 'detail-btn ' + (isVisited(id) ? 'secondary' : 'primary');
+        renderVisitButton();
+      });
+      renderVisitButton();
+
+      // Return to the previous list (keeps the prefecture filter and scroll position)
+      byId('back').addEventListener('click', function(e) {
+        if (document.referrer.indexOf(window.location.origin + '/') === 0 && history.length > 1) {
+          e.preventDefault();
+          history.back();
+        }
       });
     }
   </script>

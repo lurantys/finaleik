@@ -6,27 +6,28 @@
   <meta property="og:description" content="Browse, search, and locate all Pokemon manhole covers">
   <meta property="og:image" content="assets/logo.png">
   <link rel="icon" href="assets/logo.png">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
   <title>Collection - PokeLids' Trak</title>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <h1>PokeLids' <span>Trak</span></h1>
-    <img id="themeToggle" src="assets/darkmode.png" alt="Toggle theme">
+    <button id="themeToggle" type="button" aria-label="Toggle theme"><img src="assets/darkmode.png" alt=""></button>
   </header>
   <nav>
-    <a href="index.html">All</a>
-    <a href="prefectures.html">Prefectures</a>
-    <a href="collection.html" class="active">Collection</a>
-    <a href="about.html">About</a>
+    <a href="index.html" aria-label="All"><i data-icon="ball"></i><span class="nav-long">All</span><span class="nav-short">All</span></a>
+    <a href="prefectures.html" aria-label="Prefectures"><i data-icon="pin"></i><span class="nav-long">Prefectures</span><span class="nav-short">Prefs</span></a>
+    <a href="collection.html" class="active" aria-current="page" aria-label="Collection"><i data-icon="bag"></i><span class="nav-long">Collection</span><span class="nav-short">Mine</span></a>
+    <a href="about.html" aria-label="About"><i data-icon="dex"></i><span class="nav-long">About</span><span class="nav-short">About</span></a>
   </nav>
   <main>
     <h2 class="page-title">My Collection</h2>
     <div id="stats"></div>
     <div id="grid"></div>
-    <p style="text-align:center;margin-top:16px"><a href="#" id="clearAll" class="detail-btn secondary">Clear all visited</a></p>
+    <p class="page-actions"><button id="clearAll" type="button" class="detail-btn danger"><i data-icon="trash"></i>Clear all visited</button></p>
   </main>
   <script src="data.js"></script>
   <script src="app.js"></script>
@@ -38,12 +39,12 @@
       var list = all.filter(function(m) { return visited.indexOf(String(m.id)) !== -1; });
       renderGrid(byId('grid'), list);
       renderStats(byId('stats'), list.length, all.length);
+      byId('clearAll').hidden = list.length === 0;
       if (list.length === 0) {
-        byId('grid').innerHTML = '<div class="empty-collection"><p>Gotta catch \'em all!</p><img src="assets/encourage.png" alt="Encourage"></div>';
+        byId('grid').innerHTML = '<div class="empty-collection"><p>Gotta catch \'em all!</p><img src="assets/encourage.png" alt="Crying Pikachu holding a ketchup bottle"><a href="index.html" class="detail-btn primary">' + icon('ball') + 'Browse lids</a></div>';
       }
     }
-    byId('clearAll').addEventListener('click', function(e) {
-      e.preventDefault();
+    byId('clearAll').addEventListener('click', function() {
       if (confirm('Clear all visited marks?')) {
         localStorage.removeItem('v');
         showCollection();
