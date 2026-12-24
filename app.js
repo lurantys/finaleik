@@ -66,7 +66,25 @@ function isVisited(id){
   return getVisited().indexOf(String(id)) !== -1;
 }
 
-function renderGrid(container, list){
+// "Farfetch'd", "farfetchd" and "Flabébé", "flabebe" should all match
+function searchKey(text){
+  return text.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+// Distance in km between two points (haversine)
+function distanceKm(lat1, lng1, lat2, lng2){
+  var rad = Math.PI / 180;
+  var a = Math.pow(Math.sin((lat2 - lat1) * rad / 2), 2) +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.pow(Math.sin((lng2 - lng1) * rad / 2), 2);
+  return 12742 * Math.asin(Math.sqrt(a));
+}
+function formatKm(km){
+  if(km < 1) return Math.round(km * 1000) + ' m away';
+  return (km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString('en-US')) + ' km away';
+}
+
+// getNotes (optional) returns extra lines to show on a lid's card
+function renderGrid(container, list, getNotes){
   var visited = getVisited();
   container.innerHTML = list.map(function(m){
     var v = visited.indexOf(String(m.id)) !== -1;
@@ -74,7 +92,9 @@ function renderGrid(container, list){
       (v?'<span class="caught" role="img" aria-label="Visited">'+icon('ball')+'</span>':'') +
       '<img src="'+m.image+'" alt="" loading="lazy">' +
       '<div class="info"><div class="name">'+m.name+'</div>' +
-      '<div class="pref">'+m.prefecture+'</div></div></a>';
+      '<div class="pref">'+m.prefecture+'</div>' +
+      (getNotes ? getNotes(m).map(function(n){return '<div class="note">'+n+'</div>'}).join('') : '') +
+      '</div></a>';
   }).join('');
 }
 

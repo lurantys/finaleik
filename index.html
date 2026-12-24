@@ -27,37 +27,98 @@
     <div class="controls">
       <label class="search-box">
         <i data-icon="search"></i>
-        <input id="search" type="search" placeholder="Search lids..." aria-label="Search by name or prefecture" autocomplete="off">
+        <input id="search" type="search" placeholder="Place or Pokemon" aria-label="Search by place or Pokemon" autocomplete="off">
       </label>
       <select id="prefFilter" aria-label="Filter by prefecture"></select>
+      <button id="nearMe" type="button" class="detail-btn secondary" aria-pressed="false"><i data-icon="pin"></i><span>Near me</span></button>
     </div>
-    <div id="stats"></div>
+    <div id="stats" aria-live="polite"></div>
     <div id="grid"></div>
   </main>
   <script src="data.js"></script>
   <script src="app.js"></script>
   <script>
-    var pref = getUrlParam('pref');
     var all = window.ALL_MANHOLES;
-    var filtered;
+    // Where the user is ([lat, lng]) while sorting by distance. It is kept in the
+    // history entry so Back from a lid restores it, and never leaves the browser.
+    var here = (history.state && history.state.here) || null;
+    var message = '';
 
-    function filter() {
-      var q = byId('search').value.toLowerCase();
-      var p = byId('prefFilter').value;
-      filtered = all.filter(function(m) {
-        return (m.name.toLowerCase().indexOf(q) !== -1 || m.prefecture.toLowerCase().indexOf(q) !== -1) &&
-          (!p || m.prefecture === p);
-      });
-      renderGrid(byId('grid'), filtered);
-      if (!filtered.length) byId('grid').innerHTML = '<div class="empty-collection"><p>No lids found!</p></div>';
-      renderStats(byId('stats'), filtered.length, all.length);
+    all.forEach(function(m) {
+      m.placeKeys = [searchKey(m.name), searchKey(m.prefecture)];
+      m.pokemonKeys = m.pokemon.map(searchKey);
+    });
+
+    function matchingPokemon(m, q) {
+      return q ? m.pokemon.filter(function(name, i) { return m.pokemonKeys[i].indexOf(q) !== -1; }) : [];
     }
 
-    byId('search').addEventListener('input', filter);
-    byId('prefFilter').addEventListener('change', filter);
+    function filter() {
+      var text = byId('search').value.trim();
+      var q = searchKey(text);
+      var p = byId('prefFilter').value;
+      var list = all.filter(function(m) {
+        // text with no letters or digits, like "???", matches nothing
+        if (text && !q) return false;
+        return (!p || m.prefecture === p) &&
+          (m.placeKeys.some(function(k) { return k.indexOf(q) !== -1; }) || matchingPokemon(m, q).length > 0);
+      });
+      if (here) {
+        list.forEach(function(m) { m.km = distanceKm(here[0], here[1], m.lat, m.lng); });
+        list.sort(function(a, b) { return a.km - b.km; });
+      }
+      renderGrid(byId('grid'), list, function(m) {
+        return matchingPokemon(m, q).concat(here ? formatKm(m.km) : []);
+      });
+      if (!list.length) byId('grid').innerHTML = '<div class="empty-collection"><p>No lids found!</p></div>';
+      renderStats(byId('stats'), list.length, all.length);
+      if (here) byId('stats').textContent += ', nearest first';
+      if (message) byId('stats').textContent = message;
 
-    buildPrefFilter(byId('prefFilter'), pref || '');
-    if (pref) byId('prefFilter').value = pref;
+      var params = new URLSearchParams();
+      if (text) params.set('q', text);
+      if (p) params.set('pref', p);
+      history.replaceState({ here: here }, '', params.toString() ? '?' + params : window.location.pathname);
+    }
+
+    function showNearButton(label) {
+      byId('nearMe').querySelector('span').textContent = label;
+      byId('nearMe').className = 'detail-btn ' + (here ? 'visited' : 'secondary');
+      byId('nearMe').setAttribute('aria-pressed', !!here);
+    }
+
+    function stopLocating(position, error) {
+      here = position;
+      message = error;
+      byId('nearMe').disabled = false;
+      showNearButton('Near me');
+      filter();
+    }
+
+    byId('nearMe').addEventListener('click', function() {
+      if (here) return stopLocating(null, '');
+      if (!navigator.geolocation) return stopLocating(null, 'Your browser cannot share your location.');
+      this.disabled = true;
+      showNearButton('Locating...');
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        stopLocating([pos.coords.latitude, pos.coords.longitude], '');
+      }, function(err) {
+        stopLocating(null, err.code === 1 ?
+          'Location is blocked. Allow it in your browser settings to sort by distance.' :
+          'Could not find your location. Please try again.');
+      }, { timeout: 15000, maximumAge: 60000 });
+    });
+
+    function userFilter() {
+      message = '';
+      filter();
+    }
+    byId('search').addEventListener('input', userFilter);
+    byId('prefFilter').addEventListener('change', userFilter);
+
+    buildPrefFilter(byId('prefFilter'), getUrlParam('pref') || '');
+    byId('search').value = getUrlParam('q') || '';
+    showNearButton('Near me');
     filter();
   </script>
 </body>

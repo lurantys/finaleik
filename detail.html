@@ -40,6 +40,9 @@
       var left = '<div class="detail-left"><img src="' + m.image + '" alt="' + m.name + ' manhole cover">' +
         '<h2>' + m.name + '</h2>' +
         '<p class="pref-label">' + icon('pin') + m.prefecture + '</p>' +
+        '<ul class="pokemon-list" aria-label="Pokemon on this lid">' + m.pokemon.map(function(name) {
+          return '<li><a href="index.html?q=' + encodeURIComponent(name).replace(/'/g, '%27') + '">' + name + '</a></li>';
+        }).join('') + '</ul>' +
         '<div class="btn-row"><button type="button" id="toggleVisit"></button>' +
         '<a href="index.html" id="back" class="detail-btn secondary">' + icon('back') + 'Back</a></div></div>';
       var right = '';

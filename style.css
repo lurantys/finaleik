@@ -238,6 +238,16 @@ main {
   --line: var(--link);
 }
 
+.controls .detail-btn {
+  margin: 0;
+  min-width: 160px;
+}
+
+.detail-btn:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
 #stats {
   font-size: 12px;
   color: var(--muted);
@@ -280,7 +290,8 @@ main {
 }
 
 .card .name {
-  font-size: 12px;
+  font-size: 11px;
+  letter-spacing: 0;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -288,6 +299,13 @@ main {
 .card .pref {
   font-size: 10px;
   color: var(--muted);
+  margin-top: 4px;
+}
+
+.card .note {
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--link);
   margin-top: 4px;
 }
 
@@ -712,6 +730,23 @@ body:has(dialog[open]) {
   height: 18px;
 }
 
+/* Pokemon on the lid: each one links to a search for it */
+.pokemon-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 16px 3px 22px;
+  list-style: none;
+}
+
+.pokemon-list a {
+  display: block;
+  padding: 7px 12px;
+  font-size: 12px;
+  background: var(--surface);
+  box-shadow: var(--frame);
+}
+
 .detail-right {
   flex: 1;
   min-width: 0;
@@ -749,6 +784,10 @@ body:has(dialog[open]) {
     transform: translateY(-4px);
   }
 
+  .pokemon-list a:hover {
+    --line: var(--link);
+  }
+
   .detail-btn:hover {
     filter: brightness(1.08);
   }
@@ -758,6 +797,21 @@ body:has(dialog[open]) {
   * {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+@media (max-width: 1000px) {
+  .controls {
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    flex-basis: 100%;
+  }
+
+  .controls select {
+    flex: 1;
+    max-width: none;
   }
 }
 
@@ -863,13 +917,15 @@ body:has(dialog[open]) {
   }
 
   .controls {
-    flex-direction: column;
     gap: 14px;
   }
 
+  .controls .detail-btn {
+    flex: 1 0 100%;
+  }
+
   .controls select {
-    width: 100%;
-    max-width: none;
+    flex: 1 0 100%;
     padding: 0 32px 0 12px;
     letter-spacing: 0;
     background-position: right 10px center;

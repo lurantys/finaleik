@@ -10,7 +10,8 @@ Browse, search, and locate the Pokemon manhole covers (Poke Lids) installed acro
 
 ## Features
 
-- **Browse and search** every lid by name or prefecture
+- **Browse and search** every lid by place, prefecture or Pokemon
+- **Lids near me**: sort by distance from where you are (your location stays in your browser)
 - **Region map**: pick a region of Japan and its lids pop up, grouped by prefecture
 - **Lid pages** with the exact location on Google Maps
 - **Collection**: mark lids as visited and keep track of them (saved in your browser)
