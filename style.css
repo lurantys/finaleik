@@ -89,14 +89,21 @@ header {
 }
 
 header h1 {
-  font-size: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-size: 32px;
   font-weight: 400;
-  letter-spacing: 2px;
+  letter-spacing: 6px;
   text-transform: uppercase;
 }
 
-header h1 span {
-  color: var(--link);
+/* Red hanko-style seal with the name in hiragana, 28x17 pixels scaled up */
+.seal {
+  width: 84px;
+  height: 51px;
+  flex-shrink: 0;
 }
 
 nav {
@@ -155,6 +162,62 @@ main {
   max-width: 1200px;
   margin: 0 auto;
   padding: 24px 20px 120px;
+}
+
+/* Content sits in the middle of the space below the header when it fits,
+   and starts at the top and scrolls when it doesn't */
+.page-center {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.page-center main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.page-center main > :first-child {
+  margin-top: auto;
+}
+
+.page-center main > :last-child {
+  margin-bottom: auto;
+}
+
+/* Lists of lids read from the top; only their empty messages are centered */
+.page-index main > .controls {
+  margin-top: 3px;
+}
+
+.page-index main > #grid {
+  margin-bottom: 0;
+}
+
+.page-collection main > .page-title {
+  margin-top: 0;
+}
+
+.page-collection main > .page-actions {
+  margin-bottom: 0;
+}
+
+.page-center main > #grid:has(.empty-collection) {
+  margin-block: auto;
+}
+
+@media (min-width: 701px) {
+  .page-center:not(.page-index, .page-collection) main {
+    padding-block: 32px;
+  }
+
+  .page-index:has(#grid .empty-collection) main,
+  .page-collection:has(#grid .empty-collection) main {
+    padding-bottom: 18px;
+  }
 }
 
 .page-title {
@@ -338,11 +401,15 @@ main {
   margin: 0 auto 24px;
 }
 
+.empty-collection img.small {
+  width: 140px;
+}
+
 /* Prefecture map: fills the screen below the header */
 
 .page-map {
-  --sea: #d3eaf7;
-  --wave: #bfdff1;
+  --sea: #fff;
+  --wave: var(--dots);
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -435,8 +502,17 @@ main {
   opacity: .45;
 }
 
-.map-stage g.active {
-  transform: translate(-1px, -1.4px);
+.map-stage .map-region {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform .18s ease-out, filter .18s ease-out;
+  will-change: transform, filter;
+}
+
+/* About one map cell up and to the left */
+.map-stage .map-region.active {
+  transform: translate(-.8%, -1%);
   filter: brightness(1.12);
 }
 
@@ -453,6 +529,7 @@ main {
   cursor: pointer;
   background: var(--surface);
   box-shadow: inset 0 -5px 0 var(--color), var(--frame);
+  transition: background-color .18s ease-out;
 }
 
 .map-label.active {
@@ -460,9 +537,14 @@ main {
   color: var(--ink);
 }
 
-/* Region popup */
+/* Region popup: fades and grows in, and back out on close */
 
 .region-dialog {
+  flex-direction: column;
+  opacity: 0;
+  transform: scale(.94);
+  transition: opacity .2s ease-out, transform .2s ease-out,
+    display .2s allow-discrete, overlay .2s allow-discrete;
   width: min(960px, 100vw - 40px);
   height: min(760px, 100vh - 60px);
   margin: auto;
@@ -475,16 +557,29 @@ main {
 
 .region-dialog[open] {
   display: flex;
-  flex-direction: column;
-  animation: pop .18s steps(4);
-}
-
-@keyframes pop {
-  from { transform: scale(.85); opacity: 0; }
+  opacity: 1;
+  transform: none;
 }
 
 .region-dialog::backdrop {
   background: rgba(0, 0, 0, .55);
+  opacity: 0;
+  transition: opacity .2s ease-out, display .2s allow-discrete, overlay .2s allow-discrete;
+}
+
+.region-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .region-dialog[open] {
+    opacity: 0;
+    transform: scale(.94);
+  }
+
+  .region-dialog[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 body:has(dialog[open]) {
@@ -650,6 +745,10 @@ body:has(dialog[open]) {
   margin-top: 28px;
 }
 
+.page-actions:has([hidden]) {
+  margin-top: 0;
+}
+
 /* About */
 
 .about-layout {
@@ -693,6 +792,12 @@ body:has(dialog[open]) {
   display: flex;
   gap: 32px;
   align-items: flex-start;
+}
+
+@media (min-width: 861px) {
+  .detail-layout {
+    align-items: center;
+  }
 }
 
 .detail-left {
@@ -775,7 +880,7 @@ body:has(dialog[open]) {
 
   .card,
   #themeToggle {
-    transition: transform .15s steps(3);
+    transition: transform .15s ease-out;
   }
 
   .card:hover,
@@ -794,7 +899,8 @@ body:has(dialog[open]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  ::backdrop {
     transition: none !important;
     animation: none !important;
   }
@@ -857,9 +963,15 @@ body:has(dialog[open]) {
   }
 
   header h1 {
-    font-size: clamp(14px, 4.6vw, 22px);
-    letter-spacing: 0;
+    gap: 12px;
+    font-size: clamp(16px, 5.4vw, 24px);
+    letter-spacing: 2px;
     white-space: nowrap;
+  }
+
+  .seal {
+    width: 56px;
+    height: 34px;
   }
 
   #themeToggle {

@@ -2,19 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta property="og:title" content="PokeLids' Trak">
+  <meta property="og:title" content="Meguri | Every Poké Lid in Japan">
   <meta property="og:description" content="Browse, search, and locate all Pokemon manhole covers">
-  <meta property="og:image" content="assets/logo.png">
-  <link rel="icon" href="assets/logo.png">
+  <meta property="og:image" content="https://pokelidstrak.vercel.app/assets/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32">
+  <link rel="icon" href="assets/icon.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/icon.png">
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-  <title>PokeLids' Trak</title>
+  <title>Meguri | Every Poké Lid in Japan</title>
   <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="page-index">
+<body class="page-index page-center">
   <header>
-    <h1>PokeLids' <span>Trak</span></h1>
+    <h1>Meguri <img class="seal" src="assets/seal.svg" alt="" width="84" height="51"></h1>
     <button id="themeToggle" type="button" aria-label="Toggle theme"><img src="assets/darkmode.png" alt=""></button>
   </header>
   <nav>
@@ -70,7 +73,7 @@
       renderGrid(byId('grid'), list, function(m) {
         return matchingPokemon(m, q).concat(here ? formatKm(m.km) : []);
       });
-      if (!list.length) byId('grid').innerHTML = '<div class="empty-collection"><p>No lids found!</p></div>';
+      if (!list.length) byId('grid').innerHTML = '<div class="empty-collection"><img class="small" src="assets/pikachu.png" alt="Pikachu checking a clipboard"><p>No lids found!</p></div>';
       renderStats(byId('stats'), list.length, all.length);
       if (here) byId('stats').textContent += ', nearest first';
       if (message) byId('stats').textContent = message;

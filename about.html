@@ -2,19 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta property="og:title" content="PokeLids' Trak">
+  <meta property="og:title" content="Meguri | Every Poké Lid in Japan">
   <meta property="og:description" content="Browse, search, and locate all Pokemon manhole covers">
-  <meta property="og:image" content="assets/logo.png">
-  <link rel="icon" href="assets/logo.png">
+  <meta property="og:image" content="https://pokelidstrak.vercel.app/assets/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32">
+  <link rel="icon" href="assets/icon.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/icon.png">
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-  <title>About - PokeLids' Trak</title>
+  <title>About | Meguri</title>
   <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="page-center">
   <header>
-    <h1>PokeLids' <span>Trak</span></h1>
+    <h1>Meguri <img class="seal" src="assets/seal.svg" alt="" width="84" height="51"></h1>
     <button id="themeToggle" type="button" aria-label="Toggle theme"><img src="assets/darkmode.png" alt=""></button>
   </header>
   <nav>
@@ -24,15 +27,16 @@
     <a href="about.html" class="active" aria-current="page" aria-label="About"><i data-icon="dex"></i><span class="nav-long">About</span><span class="nav-short">About</span></a>
   </nav>
   <main>
-    <h2 class="page-title">About PokeLids' Trak</h2>
+    <h2 class="page-title">About Meguri</h2>
     <div class="about-layout">
       <div class="about-text">
+        <p><strong>Meguri</strong> (<span lang="ja">めぐり</span>) is Japanese for touring a series of places one by one, the way people travel between temples or hot springs. Here, the stops are Poké Lids.</p>
         <p><strong>Pokemon</strong> Utility Hole Covers are artistic manhole covers featuring <strong>Pokemon</strong> characters, installed across Japan to promote local tourism and regional characteristics. Also known as Poke Lids.</p>
         <p>Each cover features an "Ambassadorial <strong>Pokemon</strong>" whose characteristics match those of its locality. There are over 490 unique designs across 43 prefectures of Japan.</p>
-        <p>PokeLids' Trak helps you browse, search, and locate all <strong>Pokemon</strong> manhole covers. Click on any manhole to see its location on Google Maps.</p>
+        <p>Meguri helps you browse, search, and locate all <strong>Pokemon</strong> manhole covers. Click on any manhole to see its location on Google Maps.</p>
         <p>Data sourced from the official <a href="https://local.pokemon.jp/en/manhole/" target="_blank" rel="noopener"><strong>Pokemon</strong> Local Acts</a> website.</p>
       </div>
-      <img src="assets/logo.png" alt="Logo" class="about-img">
+      <img src="assets/logo-meguri.png" alt="Meguri logo: a red manhole cover with a route leading to a map pin" class="about-img">
     </div>
   </main>
   <script src="data.js"></script>

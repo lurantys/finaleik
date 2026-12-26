@@ -83,6 +83,22 @@ function formatKm(km){
   return (km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString('en-US')) + ' km away';
 }
 
+// Covers are ~150 KB PNGs. Once deployed, Vercel serves them as ~30 KB WebPs
+// (see vercel.json) and sw.js keeps them on the device. Locally, or if that
+// fails, the original is used.
+var DEPLOYED = window.location.protocol === 'https:' &&
+  ['localhost', '127.0.0.1'].indexOf(window.location.hostname) === -1;
+
+function coverAttrs(m){
+  if(!DEPLOYED) return 'src="'+m.image+'" decoding="async"';
+  return 'src="/_vercel/image?url='+encodeURIComponent(m.image)+'&amp;w=384&amp;q=75" decoding="async"' +
+    ' onerror="this.onerror=null;this.src=\''+m.image+'\'"';
+}
+
+if(DEPLOYED && 'serviceWorker' in navigator){
+  navigator.serviceWorker.register('/sw.js').catch(function(){});
+}
+
 // getNotes (optional) returns extra lines to show on a lid's card
 function renderGrid(container, list, getNotes){
   var visited = getVisited();
@@ -90,7 +106,7 @@ function renderGrid(container, list, getNotes){
     var v = visited.indexOf(String(m.id)) !== -1;
     return '<a class="card'+(v?' visited':'')+'" href="detail.html?id='+m.id+'">' +
       (v?'<span class="caught" role="img" aria-label="Visited">'+icon('ball')+'</span>':'') +
-      '<img src="'+m.image+'" alt="" loading="lazy">' +
+      '<img loading="lazy" '+coverAttrs(m)+' alt="">' +
       '<div class="info"><div class="name">'+m.name+'</div>' +
       '<div class="pref">'+m.prefecture+'</div>' +
       (getNotes ? getNotes(m).map(function(n){return '<div class="note">'+n+'</div>'}).join('') : '') +

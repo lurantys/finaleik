@@ -2,19 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta property="og:title" content="PokeLids' Trak">
+  <meta property="og:title" content="Meguri | Every Poké Lid in Japan">
   <meta property="og:description" content="Browse, search, and locate all Pokemon manhole covers">
-  <meta property="og:image" content="assets/logo.png">
-  <link rel="icon" href="assets/logo.png">
+  <meta property="og:image" content="https://pokelidstrak.vercel.app/assets/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32">
+  <link rel="icon" href="assets/icon.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/icon.png">
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-  <title>Prefectures - PokeLids' Trak</title>
+  <title>Prefectures | Meguri</title>
   <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="page-map">
   <header>
-    <h1>PokeLids' <span>Trak</span></h1>
+    <h1>Meguri <img class="seal" src="assets/seal.svg" alt="" width="84" height="51"></h1>
     <button id="themeToggle" type="button" aria-label="Toggle theme"><img src="assets/darkmode.png" alt=""></button>
   </header>
   <nav>
@@ -25,7 +28,7 @@
   </nav>
   <main>
     <div class="map-intro">
-      <img src="assets/logo.png" alt="">
+      <img src="assets/pikachu.png" alt="">
       <h2>Choose a region</h2>
     </div>
     <div class="map-area">
@@ -79,13 +82,15 @@
       }
       var b = map.inset;
       stage.style.setProperty('--ratio', cols / rows);
-      stage.innerHTML = '<svg viewBox="0 0 ' + cols + ' ' + rows + '" aria-hidden="true">' +
+      var svg = ' viewBox="0 0 ' + cols + ' ' + rows + '" aria-hidden="true">';
+      // Each region is its own <svg> so the browser can move it without redrawing the map
+      stage.innerHTML = '<svg' + svg +
         '<rect class="map-inset" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '"/>' +
-        '<path class="map-shadow" d="' + land + '"/>' +
+        '<path class="map-shadow" d="' + land + '"/></svg>' +
         map.regions.map(function(r) {
-          return '<g data-region="' + r.id + '"><path fill="' + r.color + '" d="' + fill[r.id] + '"/>' +
-            '<path class="map-border" d="' + border[r.id] + '"/><path class="map-coast" d="' + coast[r.id] + '"/></g>';
-        }).join('') + '</svg>' +
+          return '<svg class="map-region" data-region="' + r.id + '"' + svg + '<path fill="' + r.color + '" d="' + fill[r.id] + '"/>' +
+            '<path class="map-border" d="' + border[r.id] + '"/><path class="map-coast" d="' + coast[r.id] + '"/></svg>';
+        }).join('') +
         map.regions.map(function(r) {
           return '<button type="button" class="map-label" data-region="' + r.id + '" style="--color:' + r.color +
             ';left:' + (r.label[0] / cols * 100) + '%;top:' + (r.label[1] / rows * 100) + '%">' + r.name.join('<br>') + '</button>';
@@ -108,7 +113,11 @@
       return best;
     }
 
+    var highlighted = null;
+
     function highlight(id) {
+      if (id === highlighted) return;
+      highlighted = id;
       stage.style.cursor = id ? 'pointer' : '';
       stage.querySelectorAll('[data-region]').forEach(function(el) {
         el.classList.toggle('active', el.dataset.region === id);

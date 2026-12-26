@@ -1,8 +1,12 @@
-# PokeLids' Trak
+# Meguri (めぐり)
 
-<img src="assets/logo.png" alt="Pikachu taking notes on a clipboard" width="220">
+*Every Poké Lid in Japan.*
+
+<img src="assets/logo-meguri.png" alt="Meguri logo: a red manhole cover with a route leading to a map pin" width="220">
 
 Browse, search, and locate the Pokemon manhole covers (Poke Lids) installed across Japan. Each cover features an Ambassadorial Pokemon whose characteristics match those of its locality. There are over 490 unique designs across 43 prefectures of Japan.
+
+*Meguri* is Japanese for touring a series of places one by one, the way people travel between temples or hot springs. Here, the stops are Poké Lids.
 
 **Live Demo:** [pokelidstrak.vercel.app](https://pokelidstrak.vercel.app/index.html)
 
