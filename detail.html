@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta property="og:title" content="Meguri | Every Poké Lid in Japan">
   <meta property="og:description" content="Browse, search, and locate all Pokemon manhole covers">
-  <meta property="og:image" content="https://meguri-murex.vercel.app/assets/preview.png">
+  <meta property="og:image" content="{{site}}/assets/preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/icon-32.png" sizes="32x32">
   <link rel="icon" href="assets/icon.png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <meta name="robots" content="noindex">
   <title>Meguri | Every Poké Lid in Japan</title>
   <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
   <link rel="stylesheet" href="fonts.css">
@@ -30,66 +31,16 @@
     <div id="detail-content"></div>
   </main>
   <script src="data.js"></script>
+  <script src="shared.js"></script>
   <script src="app.js"></script>
   <script>
+    // Lids used to live at detail.html?id=495: send those links to the lid's own page
     var id = getUrlParam('id');
-    var m = getManholeById(id);
-    var dc = byId('detail-content');
-
-    if (!m) {
-      dc.innerHTML = '<div class="empty-collection"><p>Manhole not found.</p><a href="index.html" class="detail-btn secondary">' + icon('back') + 'Go back</a></div>';
+    var m = window.ALL_MANHOLES.find(function(m) { return m.id == id; });
+    if (m) {
+      window.location.replace(lidPath(m));
     } else {
-      document.title = m.name + ' | Meguri';
-      var left = '<div class="detail-left"><img ' + coverAttrs(m) + ' alt="' + m.name + ' manhole cover">' +
-        '<h2>' + m.name + '</h2>' +
-        '<p class="pref-label">' + icon('pin') + m.prefecture + '</p>' +
-        '<ul class="pokemon-list" aria-label="Pokemon on this lid">' + m.pokemon.map(function(name) {
-          return '<li><a href="index.html?q=' + encodeURIComponent(name).replace(/'/g, '%27') + '">' + name + '</a></li>';
-        }).join('') + '</ul>' +
-        '<div class="btn-row"><button type="button" id="toggleVisit"></button>' +
-        '<a href="index.html" id="back" class="detail-btn secondary">' + icon('back') + 'Back</a></div></div>';
-      var right = '';
-      if (m.lat && m.lng) {
-        right = '<div class="detail-right">' +
-          '<div class="map-wrap"><iframe src="https://www.google.com/maps?q=' + m.lat + ',' + m.lng + '&z=15&output=embed" title="Map of ' + m.name + '" allowfullscreen loading="lazy"></iframe></div>' +
-          '<a class="detail-btn primary" href="https://www.google.com/maps?q=' + m.lat + ',' + m.lng + '" target="_blank" rel="noopener">' + icon('out') + 'Open in Google Maps</a></div>';
-      }
-      // A few remote islands have no other lid around
-      var nearby = nearbyLids(m, 6, 100);
-      dc.innerHTML = '<div class="detail-layout">' + left + right + '</div>' + (nearby.length ?
-        '<section class="nearby"><h2 class="page-title">Nearby lids</h2><div id="nearby" class="nearby-grid"></div></section>' : '');
-
-      function renderNearby() {
-        if (!nearby.length) return;
-        renderGrid(byId('nearby'), nearby.map(function(n) { return n.lid; }), function(lid) {
-          return [formatKm(distanceKm(m.lat, m.lng, lid.lat, lid.lng))];
-        });
-      }
-      renderNearby();
-
-      function renderVisitButton() {
-        var visited = isVisited(id);
-        var btn = byId('toggleVisit');
-        btn.className = 'detail-btn ' + (visited ? 'visited' : 'primary');
-        btn.innerHTML = icon(visited ? 'check' : 'ball') + (visited ? 'Visited' : 'Mark visited');
-      }
-      byId('toggleVisit').addEventListener('click', function() {
-        toggleVisited(id);
-        renderVisitButton();
-      });
-      renderVisitButton();
-      onReturn(function() {
-        renderNearby();
-        renderVisitButton();
-      });
-
-      // Return to the previous list (keeps the prefecture filter and scroll position)
-      byId('back').addEventListener('click', function(e) {
-        if (document.referrer.indexOf(window.location.origin + '/') === 0 && history.length > 1) {
-          e.preventDefault();
-          history.back();
-        }
-      });
+      byId('detail-content').innerHTML = '<div class="empty-collection"><p>Manhole not found.</p><a href="index.html" class="detail-btn secondary">' + icon('back') + 'Go back</a></div>';
     }
   </script>
 </body>

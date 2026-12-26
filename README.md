@@ -49,12 +49,13 @@ No account needed. Your collection and location stay in your browser.
 
 ## Run it locally
 
-Plain HTML, CSS and JavaScript. Nothing to install or build.
+Plain HTML, CSS and JavaScript, with no packages to install. `build.js` writes a page for each lid into `dist/`, so you need [Node.js](https://nodejs.org) as well as Python.
 
 ```sh
 git clone https://github.com/lurantys/finaleik.git
 cd finaleik
-python3 -m http.server 8000
+node build.js
+python3 -m http.server 8000 -d dist
 ```
 
 Then open <http://localhost:8000>.

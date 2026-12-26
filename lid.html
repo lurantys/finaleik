@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:image" content="{{image}}">
+  <meta property="og:url" content="{{url}}">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/assets/icon-32.png" sizes="32x32">
+  <link rel="icon" href="/assets/icon.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/assets/icon.png">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="{{url}}">
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="page-center">
+  <header>
+    <h1>Meguri <img class="seal" src="/assets/seal.svg" alt="" width="84" height="51"></h1>
+    <button id="themeToggle" type="button" aria-label="Toggle theme"><img src="/assets/darkmode.png" alt=""></button>
+  </header>
+  <nav>
+    <a href="/index.html" aria-label="All"><i data-icon="ball"></i><span class="nav-long">All</span><span class="nav-short">All</span></a>
+    <a href="/prefectures.html" aria-label="Prefectures"><i data-icon="pin"></i><span class="nav-long">Prefectures</span><span class="nav-short">Prefs</span></a>
+    <a href="/collection.html" aria-label="Collection"><i data-icon="bag"></i><span class="nav-long">Collection</span><span class="nav-short">Mine</span></a>
+    <a href="/about.html" aria-label="About"><i data-icon="dex"></i><span class="nav-long">About</span><span class="nav-short">About</span></a>
+  </nav>
+  <main>
+    <div class="detail-layout">
+      <div class="detail-left">
+        <img {{cover}} fetchpriority="high" alt="{{name}} manhole cover">
+        <h2>{{name}}</h2>
+        <p class="pref-label"><i data-icon="pin"></i>{{prefecture}}</p>
+        <ul class="pokemon-list" aria-label="Pokemon on this lid">{{pokemon}}</ul>
+        <div class="btn-row">
+          <button type="button" id="toggleVisit" class="detail-btn primary" data-id="{{id}}"><i data-icon="ball"></i>Mark visited</button>
+          <a href="/index.html" id="back" class="detail-btn secondary"><i data-icon="back"></i>Back</a>
+        </div>
+      </div>
+      <div class="detail-right">
+        <div class="map-wrap"><iframe src="https://www.google.com/maps?q={{position}}&amp;z=15&amp;output=embed" title="Map of {{name}}" allowfullscreen loading="lazy"></iframe></div>
+        <a class="detail-btn primary" href="https://www.google.com/maps?q={{position}}" target="_blank" rel="noopener"><i data-icon="out"></i>Open in Google Maps</a>
+      </div>
+    </div>
+    {{nearby}}
+  </main>
+  <script src="/shared.js"></script>
+  <script src="/app.js"></script>
+  <script src="/lid.js"></script>
+</body>
+</html>
