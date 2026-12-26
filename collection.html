@@ -45,7 +45,7 @@
       renderStats(byId('stats'), list.length, all.length);
       byId('clearAll').hidden = list.length === 0;
       if (list.length === 0) {
-        byId('grid').innerHTML = '<div class="empty-collection"><p>Gotta catch \'em all!</p><img src="assets/encourage.png" alt="Crying Pikachu holding a ketchup bottle"><a href="index.html" class="detail-btn primary">' + icon('ball') + 'Browse lids</a></div>';
+        byId('grid').innerHTML = '<div class="empty-collection"><p>Gotta catch \'em all!</p><img src="assets/pikachu.png" alt="Pikachu writing in a notebook"><a href="index.html" class="detail-btn primary">' + icon('ball') + 'Browse lids</a></div>';
       }
     }
     byId('clearAll').addEventListener('click', function() {
