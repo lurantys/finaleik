@@ -25,7 +25,7 @@
   </header>
   <nav>
     <a href="/index.html" aria-label="All"><i data-icon="ball"></i><span class="nav-long">All</span><span class="nav-short">All</span></a>
-    <a href="/prefectures.html" aria-label="Prefectures"><i data-icon="pin"></i><span class="nav-long">Prefectures</span><span class="nav-short">Prefs</span></a>
+    <a href="/prefectures.html" aria-label="Map"><i data-icon="pin"></i><span class="nav-long">Map</span><span class="nav-short">Map</span></a>
     <a href="/collection.html" aria-label="Collection"><i data-icon="bag"></i><span class="nav-long">Collection</span><span class="nav-short">Mine</span></a>
     <a href="/about.html" aria-label="About"><i data-icon="dex"></i><span class="nav-long">About</span><span class="nav-short">About</span></a>
   </nav>
@@ -44,6 +44,7 @@
       <div class="detail-right">
         <div class="map-wrap"><iframe src="https://www.google.com/maps?q={{position}}&amp;z=15&amp;output=embed" title="Map of {{name}}" allowfullscreen loading="lazy"></iframe></div>
         <a class="detail-btn primary" href="https://www.google.com/maps?q={{position}}" target="_blank" rel="noopener"><i data-icon="out"></i>Open in Google Maps</a>
+        <a class="detail-btn secondary" href="/prefectures.html#lid-{{id}}"><i data-icon="pin"></i>See on our map</a>
       </div>
     </div>
     {{nearby}}

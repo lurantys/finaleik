@@ -10,7 +10,7 @@
   <link rel="icon" href="assets/icon.png" sizes="192x192">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-  <title>Prefectures | Meguri</title>
+  <title>Map | Meguri</title>
   <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
@@ -22,11 +22,15 @@
   </header>
   <nav>
     <a href="index.html" aria-label="All"><i data-icon="ball"></i><span class="nav-long">All</span><span class="nav-short">All</span></a>
-    <a href="prefectures.html" class="active" aria-current="page" aria-label="Prefectures"><i data-icon="pin"></i><span class="nav-long">Prefectures</span><span class="nav-short">Prefs</span></a>
+    <a href="prefectures.html" class="active" aria-current="page" aria-label="Map"><i data-icon="pin"></i><span class="nav-long">Map</span><span class="nav-short">Map</span></a>
     <a href="collection.html" aria-label="Collection"><i data-icon="bag"></i><span class="nav-long">Collection</span><span class="nav-short">Mine</span></a>
     <a href="about.html" aria-label="About"><i data-icon="dex"></i><span class="nav-long">About</span><span class="nav-short">About</span></a>
   </nav>
   <main>
+    <div class="map-switch" role="group" aria-label="Map type">
+      <button type="button" data-view="regions" aria-pressed="true">Regions</button>
+      <button type="button" data-view="street" aria-pressed="false">All lids</button>
+    </div>
     <div class="map-intro">
       <img src="assets/pikachu.png" alt="">
       <h2>Choose a region</h2>
@@ -34,12 +38,24 @@
     <div class="map-area">
       <div id="mapStage" class="map-stage"></div>
     </div>
+    <div id="street" class="street" hidden>
+      <div class="street-canvas"></div>
+      <p class="street-status" role="status">Loading the map...</p>
+      <div class="street-controls">
+        <button type="button" data-zoom="1" aria-label="Zoom in"><i data-icon="plus"></i></button>
+        <button type="button" data-zoom="-1" aria-label="Zoom out"><i data-icon="minus"></i></button>
+        <button type="button" data-locate aria-label="Show where I am"><i data-icon="target"></i></button>
+      </div>
+      <div class="lid-card" hidden></div>
+      <p class="street-credit"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">&copy; OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">&copy; OpenStreetMap</a></p>
+    </div>
     <dialog id="regionDialog" class="region-dialog" aria-labelledby="regionName">
       <div class="region-head">
         <div>
           <h2 id="regionName"></h2>
           <p id="regionStats"></p>
         </div>
+        <a id="regionOnMap" class="detail-btn secondary"><i data-icon="pin"></i>Map</a>
         <button id="closeRegion" type="button" class="detail-btn secondary" aria-label="Close"><i data-icon="close"></i></button>
       </div>
       <div id="regionLids" class="region-lids" tabindex="-1"></div>
@@ -130,6 +146,7 @@
       var visited = all.filter(function(m) { return isVisited(m.id); }).length;
       dialog.style.setProperty('--color', region.color);
       byId('regionName').textContent = region.name.join(' & ');
+      byId('regionOnMap').href = '#lids-' + region.id;
       byId('regionStats').textContent = visited + ' of ' + all.length + ' visited';
       byId('regionLids').innerHTML = '';
       region.prefectures.forEach(function(name) {
@@ -194,16 +211,83 @@
     dialog.addEventListener('click', function(e) {
       if (e.target === dialog) closeRegion();
     });
-    window.addEventListener('hashchange', syncDialog);
+    // The street map: #lids shows every lid, #lids-kanto a region, #lid-495 one lid.
+    // Its position is kept in the history entry, so Back from a lid restores it.
+    var street = byId('street');
+    var streetReady = null;
+
+    function loadScript(src) {
+      return new Promise(function(resolve, reject) {
+        var script = document.createElement('script');
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = function() { script.remove(); reject(); };
+        document.head.appendChild(script);
+      });
+    }
+
+    function saveStreet() {
+      if (street.hidden) return;
+      history.replaceState({ street: LidMap.state() }, '', '#lids');
+    }
+
+    function loadStreet(view) {
+      var lib = 'vendor/maplibre-5.24.2/maplibre-gl';
+      if (!byId('mapCss')) document.head.insertAdjacentHTML('beforeend', '<link id="mapCss" rel="stylesheet" href="' + lib + '.css">');
+      return Promise.all([loadScript(lib + '.js'), document.fonts.load('13px PokemonGB')]).then(function() {
+        return loadScript('lidmap.js');
+      }).then(function() {
+        LidMap.create(street, { view: view, onMove: saveStreet });
+        street.querySelector('.street-status').hidden = true;
+      });
+    }
+
+    function syncView() {
+      var hash = window.location.hash;
+      var target = hash.match(/^#(?:lids(?:-([a-z-]+))?|lid-(\d+))$/);
+      var saved = history.state && history.state.street;
+      street.hidden = !target;
+      document.body.classList.toggle('street-open', !!target);
+      document.querySelectorAll('.map-switch button').forEach(function(b) {
+        b.setAttribute('aria-pressed', (b.dataset.view === 'street') === !!target);
+      });
+      syncDialog();
+      if (!target) return;
+      var first = !streetReady;
+      if (first) streetReady = loadStreet(saved && { center: saved.center, zoom: saved.zoom });
+      streetReady.then(function() {
+        if (street.hidden) return;
+        LidMap.resize();
+        var lids = window.ALL_MANHOLES;
+        var lid = lids.find(function(m) { return m.id == (target[2] || (saved && saved.lid)); });
+        if (target[2] && lid) LidMap.showLid(lid);
+        else if (target[1]) LidMap.showLids(lids.filter(function(m) { return regionOf[m.prefecture] === target[1]; }));
+        else if (first && lid) LidMap.select(lid);
+        LidMap.refresh();
+      }).catch(function() {
+        streetReady = null;
+        street.querySelector('.street-status').textContent = 'The map could not load. Check your connection and try again.';
+      });
+    }
+
+    document.querySelector('.map-switch').addEventListener('click', function(e) {
+      var view = e.target.dataset.view;
+      if (!view || (view === 'street') === !street.hidden) return;
+      history.replaceState(null, '', view === 'street' ? '#lids' : window.location.pathname);
+      syncView();
+    });
+    window.addEventListener('hashchange', syncView);
     window.addEventListener('pageshow', function(e) {
-      if (!e.persisted || !dialog.open) return;
+      if (!e.persisted) return;
+      if (!street.hidden && window.LidMap) LidMap.refresh();
+      if (!dialog.open) return;
       var top = byId('regionLids').scrollTop;
       syncDialog();
       byId('regionLids').scrollTop = top;
     });
 
     drawMap();
-    syncDialog();
+    syncView();
   </script>
 </body>
 </html>

@@ -7,7 +7,8 @@ var shared = require('./shared.js');
 // The site's address. Change it here when it moves to another domain.
 var SITE = 'https://meguri-murex.vercel.app';
 var OUT = path.join(__dirname, 'dist');
-var STATIC = ['data.js', 'shared.js', 'app.js', 'lid.js', 'map.js', 'sw.js', 'style.css', 'fonts.css', 'fonts', 'assets'];
+var STATIC = ['data.js', 'shared.js', 'app.js', 'lid.js', 'lidmap.js', 'map.js', 'regions.json', 'sw.js',
+  'style.css', 'fonts.css', 'fonts', 'assets', 'vendor'];
 var PAGES = ['index.html', 'prefectures.html', 'collection.html', 'about.html', 'detail.html'];
 // Vercel sets VERCEL while building. Its smaller covers only exist there.
 var ON_VERCEL = !!process.env.VERCEL;

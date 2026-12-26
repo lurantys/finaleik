@@ -22,7 +22,7 @@ Every Poké Lid in Japan. Find them, visit them, collect them.
 **Meguri** (めぐり) is Japanese for touring a series of places one by one, like temples or hot springs. Here, the stops are [Poké Lids](https://local.pokemon.jp/en/manhole/): over 490 Pokémon manhole covers, each designed for the town it's in.
 
 - **Search** by place, prefecture or Pokémon
-- **Explore** the map, region by region
+- **Explore** Japan region by region, or zoom in to street level on a pixel map of every lid
 - **Find** the lids closest to you
 - **Collect** the ones you've visited
 
@@ -64,7 +64,7 @@ Then open <http://localhost:8000>.
 
 <div align="center">
 
-<sub>Lid data and images from [Pokémon Local Acts](https://local.pokemon.jp/en/manhole/) · Map outlines from [Natural Earth](https://www.naturalearthdata.com/)</sub>
+<sub>Lid data and images from [Pokémon Local Acts](https://local.pokemon.jp/en/manhole/) · Map outlines from [Natural Earth](https://www.naturalearthdata.com/) · Street map from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://www.openmaptiles.org/), data from [OpenStreetMap](https://www.openstreetmap.org/copyright)</sub>
 
 <sub>A fan-made project, not affiliated with The Pokémon Company or Nintendo.</sub>
 
