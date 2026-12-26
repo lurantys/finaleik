@@ -79,10 +79,11 @@ function onReturn(update){
 
 // getNotes (optional) returns extra lines to show on a lid's card
 function renderGrid(container, list, getNotes){
+  container.querySelectorAll('img[data-small]').forEach(function(img){ nearScreen.unobserve(img); });
   container.innerHTML = list.map(function(m){
-    return lidCard(m, DEPLOYED, getNotes ? getNotes(m) : []);
+    return lidCard(m, DEPLOYED, getNotes ? getNotes(m) : [], true);
   }).join('');
-  showVisited(container);
+  showVisited(container, true);
   showSmallCovers(container);
 }
 
@@ -90,20 +91,22 @@ function renderGrid(container, list, getNotes){
 // cards on or near the screen, so long lists don't load hundreds at once.
 var nearScreen = new IntersectionObserver(function(entries){
   entries.forEach(function(entry){
-    if(!entry.isIntersecting) return;
+    if(!entry.isIntersecting || !entry.target.isConnected) return;
     nearScreen.unobserve(entry.target);
+    if(entry.target.dataset.src) entry.target.src = entry.target.dataset.src;
     if(!entry.target.naturalWidth) entry.target.style.backgroundImage = 'url(' + entry.target.dataset.small + ')';
   });
-}, {rootMargin:'600px'});
+}, {rootMargin:'180px'});
 function showSmallCovers(container){
   container.querySelectorAll('img[data-small]').forEach(function(img){ nearScreen.observe(img); });
 }
 
 // Adds or removes the "visited" badge on the lid cards inside a container
-function showVisited(container){
-  var visited = getVisited();
+function showVisited(container, fresh){
+  var visited = new Set(getVisited());
+  if(fresh && !visited.size) return;
   container.querySelectorAll('.card').forEach(function(card){
-    var v = visited.indexOf(card.dataset.id) !== -1;
+    var v = visited.has(card.dataset.id);
     var badge = card.querySelector('.caught');
     card.classList.toggle('visited', v);
     if(v && !badge) card.insertAdjacentHTML('afterbegin', '<span class="caught" role="img" aria-label="Visited">'+icon('ball')+'</span>');

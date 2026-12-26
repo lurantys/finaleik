@@ -12,6 +12,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
   <title>Meguri | Every Poké Lid in Japan</title>
   <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
+  <link rel="preload" href="fonts/PokemonGb-RAeo.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -75,14 +76,20 @@
         return matchingPokemon(m, q).concat(here ? formatKm(m.km) : []);
       });
       if (!list.length) byId('grid').innerHTML = '<div class="empty-collection"><img class="small" src="assets/pikachu.png" alt="Pikachu checking a clipboard"><p>No lids found!</p></div>';
-      renderStats(byId('stats'), list.length, all.length);
-      if (here) byId('stats').textContent += ', nearest first';
-      if (message) byId('stats').textContent = message;
+      resultCount = list.length;
+      filterStats();
 
       var params = new URLSearchParams();
       if (text) params.set('q', text);
       if (p) params.set('pref', p);
       history.replaceState({ here: here }, '', params.toString() ? '?' + params : window.location.pathname);
+    }
+
+    var resultCount;
+    function filterStats() {
+      renderStats(byId('stats'), resultCount, all.length);
+      if (here) byId('stats').textContent += ', nearest first';
+      if (message) byId('stats').textContent = message;
     }
 
     function showNearButton(label) {
@@ -124,7 +131,10 @@
     byId('search').value = getUrlParam('q') || '';
     showNearButton('Near me');
     filter();
-    onReturn(filter);
+    onReturn(function() {
+      showVisited(byId('grid'));
+      filterStats();
+    });
   </script>
 </body>
 </html>

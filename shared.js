@@ -70,9 +70,12 @@ function smallCoverAttrs(m){
   return 'src="'+smallCover(m)+'" decoding="async" onerror="this.onerror=null;this.src=\''+m.image+'\'"';
 }
 
-function lidCard(m, optimized, notes){
+function lidCard(m, optimized, notes, deferImage){
+  // Static nearby cards still work without JavaScript.
+  var attrs = coverAttrs(m, optimized);
+  if(deferImage) attrs = attrs.replace(/^src=/, 'data-src=');
   return '<a class="card" data-id="'+m.id+'" href="'+lidPath(m)+'">' +
-    '<img loading="lazy" data-small="'+smallCover(m)+'" '+coverAttrs(m, optimized)+' alt="">' +
+    '<img loading="lazy" data-small="'+smallCover(m)+'" '+attrs+' alt="">' +
     '<div class="info"><div class="name">'+m.name+'</div>' +
     '<div class="pref">'+m.prefecture+'</div>' +
     notes.map(function(n){return '<div class="note">'+n+'</div>'}).join('') +
