@@ -1,45 +1,55 @@
-# Meguri (めぐり)
+<div align="center">
 
-*Every Poké Lid in Japan.*
+<img src="assets/logo-meguri.png" alt="Meguri logo: a red manhole cover with a route leading to a map pin" width="200">
 
-<img src="assets/logo-meguri.png" alt="Meguri logo: a red manhole cover with a route leading to a map pin" width="220">
+# Meguri
 
-Browse, search, and locate the Pokemon manhole covers (Poke Lids) installed across Japan. Each cover features an Ambassadorial Pokemon whose characteristics match those of its locality. There are over 490 unique designs across 43 prefectures of Japan.
+Every Poké Lid in Japan. Find them, visit them, collect them.
 
-*Meguri* is Japanese for touring a series of places one by one, the way people travel between temples or hot springs. Here, the stops are Poké Lids.
+**[Open Meguri →](https://pokelidstrak.vercel.app)**
 
-**Live Demo:** [pokelidstrak.vercel.app](https://pokelidstrak.vercel.app/index.html)
+<br>
 
-![Browsing all lids](assets/screenshots/browse.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/browse-dark.webp">
+  <img src="assets/screenshots/browse-light.webp" alt="Grid of Poké Lids with search, a prefecture filter and a Near me button">
+</picture>
 
-## Features
+</div>
 
-- **Browse and search** every lid by place, prefecture or Pokemon
-- **Lids near me**: sort by distance from where you are (your location stays in your browser)
-- **Region map**: pick a region of Japan and its lids pop up, grouped by prefecture
-- **Lid pages** with the exact location on Google Maps
-- **Collection**: mark lids as visited and keep track of them (saved in your browser)
-- **Light and dark themes**, and a layout made for phones
+<br>
 
-## Screenshots
+**Meguri** (めぐり) is Japanese for touring a series of places one by one, like temples or hot springs. Here, the stops are [Poké Lids](https://local.pokemon.jp/en/manhole/): over 490 Pokémon manhole covers, each designed for the town it's in.
 
-| Region map | Lids in a region (dark theme) |
-| --- | --- |
-| ![Map of Japan split into six regions](assets/screenshots/map.png) | ![Popup listing the lids of Kanto](assets/screenshots/region.png) |
+- **Search** by place, prefecture or Pokémon
+- **Explore** the map, region by region
+- **Find** the lids closest to you
+- **Collect** the ones you've visited
 
-![Lid page with its location on Google Maps](assets/screenshots/detail.png)
+No account needed. Your collection and location stay in your browser.
 
-### On mobile
+<br>
 
-<p>
-  <img src="assets/screenshots/mobile-browse.png" alt="Browsing lids on a phone" width="250">
-  <img src="assets/screenshots/mobile-map.png" alt="Region map on a phone in dark theme" width="250">
-  <img src="assets/screenshots/mobile-region.png" alt="Lids of Chubu on a phone" width="250">
-</p>
+<div align="center">
+
+<img src="assets/screenshots/map.webp" alt="Pixel map of Japan split into six regions" width="49%">
+<img src="assets/screenshots/detail.webp" alt="A lid's page with its location on Google Maps" width="49%">
+
+<br><br>
+
+<img src="assets/screenshots/mobile-browse.webp" alt="Browsing lids on a phone" width="30%">
+&nbsp;
+<img src="assets/screenshots/mobile-map.webp" alt="Region map on a phone in dark theme" width="30%">
+&nbsp;
+<img src="assets/screenshots/mobile-region.webp" alt="Lids of Kanto on a phone" width="30%">
+
+</div>
+
+<br>
 
 ## Run it locally
 
-It is plain HTML, CSS and JavaScript, so there is nothing to install or build:
+Plain HTML, CSS and JavaScript. Nothing to install or build.
 
 ```sh
 git clone https://github.com/lurantys/finaleik.git
@@ -49,11 +59,15 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>.
 
-## Credits
+<br>
 
-- Lid data and images: [Pokemon Local Acts](https://local.pokemon.jp/en/manhole/)
-- Map outlines: [Natural Earth](https://www.naturalearthdata.com/)
+<div align="center">
+<sub>
 
-This is a fan-made project and is not affiliated with The Pokemon Company or Nintendo.
+Lid data and images from [Pokémon Local Acts](https://local.pokemon.jp/en/manhole/) · Map outlines from [Natural Earth](https://www.naturalearthdata.com/)
 
+A fan-made project, not affiliated with The Pokémon Company or Nintendo.<br>
 Final project for WDV Spring 2026.
+
+</sub>
+</div>
