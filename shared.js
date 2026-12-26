@@ -15,6 +15,7 @@ var ICONS = {
   plus: ['............','.....##.....','.....##.....','.....##.....','.....##.....','.##########.','.##########.','.....##.....','.....##.....','.....##.....','.....##.....','............'],
   minus: ['............','............','............','............','............','.##########.','.##########.','............','............','............','............','............'],
   target: ['.....##.....','.....##.....','...######...','..##....##..','..#......#..','###..##..###','###..##..###','..#......#..','..##....##..','...######...','.....##.....','.....##.....'],
+  route: ['.######.....','##....##....','.#.....#....','......##....','..#####.....','.##.........','.#..........','.##......##.','..##########','.......#####','.........##.','............'],
   trash: ['....####....','....#..#....','############','............','.##########.','.#.##.##.##.','.#.##.##.##.','.#.##.##.##.','.#.##.##.##.','.#.##.##.##.','.##########.','..########..']
 };
 var ICON_COLORS = {'#':'#2b2020', r:'#ee4b3a', y:'#ffd84d', w:'#fff'};
@@ -59,9 +60,19 @@ function coverAttrs(m, optimized){
     ' onerror="this.onerror=null;this.src=\''+m.image+'\'"';
 }
 
+// The 128px copy of a cover made by covers.py: about 7 KB, and on our own site.
+// "https://.../5dba_m.png" -> "/covers/5dba_m.webp"
+function smallCover(m){
+  return '/covers/' + m.image.split('/').pop().replace(/\.\w+$/, '') + '.webp';
+}
+// For covers shown small. A new lid may not have its copy yet: use the original
+function smallCoverAttrs(m){
+  return 'src="'+smallCover(m)+'" decoding="async" onerror="this.onerror=null;this.src=\''+m.image+'\'"';
+}
+
 function lidCard(m, optimized, notes){
   return '<a class="card" data-id="'+m.id+'" href="'+lidPath(m)+'">' +
-    '<img loading="lazy" '+coverAttrs(m, optimized)+' alt="">' +
+    '<img loading="lazy" data-small="'+smallCover(m)+'" '+coverAttrs(m, optimized)+' alt="">' +
     '<div class="info"><div class="name">'+m.name+'</div>' +
     '<div class="pref">'+m.prefecture+'</div>' +
     notes.map(function(n){return '<div class="note">'+n+'</div>'}).join('') +
@@ -69,5 +80,5 @@ function lidCard(m, optimized, notes){
 }
 
 if(typeof module !== 'undefined'){
-  module.exports = {icon:icon, distanceKm:distanceKm, formatKm:formatKm, lidPath:lidPath, coverAttrs:coverAttrs, lidCard:lidCard};
+  module.exports = {icon:icon, distanceKm:distanceKm, formatKm:formatKm, lidPath:lidPath, coverAttrs:coverAttrs, smallCover:smallCover, lidCard:lidCard};
 }

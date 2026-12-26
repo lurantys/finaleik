@@ -32,14 +32,16 @@
   <main>
     <div class="detail-layout">
       <div class="detail-left">
-        <img {{cover}} fetchpriority="high" alt="{{name}} manhole cover">
+        <img {{cover}} style="background-image:url({{smallCover}})" fetchpriority="high" alt="{{name}} manhole cover">
         <h2>{{name}}</h2>
         <p class="pref-label"><i data-icon="pin"></i>{{prefecture}}</p>
         <ul class="pokemon-list" aria-label="Pokemon on this lid">{{pokemon}}</ul>
         <div class="btn-row">
           <button type="button" id="toggleVisit" class="detail-btn primary" data-id="{{id}}"><i data-icon="ball"></i>Mark visited</button>
+          <button type="button" id="toggleTrip" class="detail-btn secondary"><i data-icon="route"></i>Add to trip</button>
           <a href="/index.html" id="back" class="detail-btn secondary"><i data-icon="back"></i>Back</a>
         </div>
+        <p id="tripLink" class="trip-link" hidden><a href="/prefectures.html#trip"></a></p>
       </div>
       <div class="detail-right">
         <div class="map-wrap"><iframe src="https://www.google.com/maps?q={{position}}&amp;z=15&amp;output=embed" title="Map of {{name}}" allowfullscreen loading="lazy"></iframe></div>

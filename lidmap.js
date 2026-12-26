@@ -15,11 +15,16 @@ window.LidMap = (function(){
   var DARK = {land:'#262626', coast:'#000000', road:'#666666', minor:'#454545', rail:'#777777', water:'#17324a', park:'#2f4a2b', built:'#3a3a3a', regions:.8, regionsNear:.16};
 
   var lids = window.ALL_MANHOLES;
-  var map, layer, card, status, onMove;
+  var map, layer, card, status, onMove, onSelect, onTrip;
+  var trip = [], tripLine = []; // the stops in order, and the places the route passes
   var markers = {}, names = {}, groups = {}, selected = null, you = null;
 
   function colors(){
     return document.documentElement.getAttribute('data-theme') === 'dark' ? DARK : LIGHT;
+  }
+
+  function tripShape(){
+    return {type:'LineString', coordinates:tripLine.map(function(p){ return [p.lng, p.lat]; })};
   }
 
   function lineWidth(stops){
@@ -41,6 +46,7 @@ window.LidMap = (function(){
       sources: {
         streets: {type:'vector', url:'https://tiles.openfreemap.org/planet'},
         regions: {type:'geojson', data:new URL('regions.json', document.baseURI).href},
+        trip: {type:'geojson', data:tripShape()},
         abroad: {type:'geojson', data:{type:'Polygon', coordinates:[[[60, -20], [180, -20], [180, 75], [60, 75], [60, -20]], JAPAN.coordinates[0]]}}
       },
       layers: [
@@ -53,9 +59,11 @@ window.LidMap = (function(){
         {id:'abroad', type:'fill', source:'abroad', paint:{'fill-antialias':false, 'fill-color':c.land}},
         {id:'parks', type:'fill', source:'streets', 'source-layer':'landcover', minzoom:11, filter:['in', ['get', 'class'], ['literal', ['wood', 'grass']]],
           paint:{'fill-antialias':false, 'fill-color':c.park, 'fill-opacity':.45}},
+        // Under the sea, so only its land side shows: the data cuts the sea into
+        // pieces, and their edges would show up as straight lines in the water
+        {id:'coast', type:'line', source:'streets', 'source-layer':'water', filter:['==', ['get', 'class'], 'ocean'], paint:{'line-color':c.coast, 'line-width':6}},
         {id:'sea', type:'fill', source:'streets', 'source-layer':'water', paint:{'fill-antialias':false, 'fill-color':c.water}},
         {id:'rivers', type:'line', source:'streets', 'source-layer':'waterway', minzoom:9, paint:{'line-color':c.water, 'line-width':lineWidth([9, 3, 16, 9])}},
-        {id:'coast', type:'line', source:'streets', 'source-layer':'water', filter:['==', ['get', 'class'], 'ocean'], paint:{'line-color':c.coast, 'line-width':3}},
         {id:'buildings', type:'fill', source:'streets', 'source-layer':'building', minzoom:14, paint:{'fill-antialias':false, 'fill-color':c.built}},
         road('small-roads', ['minor', 'service', 'track'], 13, [13, 3, 18, 18], c.minor),
         {id:'rail', type:'line', source:'streets', 'source-layer':'transportation', minzoom:11, filter:['==', ['get', 'class'], 'rail'],
@@ -63,6 +71,8 @@ window.LidMap = (function(){
         road('roads', ['secondary', 'tertiary'], 12, [12, 3, 18, 27], c.road),
         road('main-roads', ['trunk', 'primary'], 10, [10, 3, 18, 33], c.road),
         road('highways', ['motorway'], 7, [7, 3, 12, 5, 18, 33], c.road),
+        {id:'trip-edge', type:'line', source:'trip', layout:{'line-join':'round'}, paint:{'line-color':'#2b2020', 'line-width':12}},
+        {id:'trip', type:'line', source:'trip', layout:{'line-join':'round'}, paint:{'line-color':'#ee4b3a', 'line-width':6}},
         // Invisible: only used to work out which place names fit (see showNames)
         {id:'places', type:'symbol', source:'streets', 'source-layer':'place',
           filter:['all', ['in', ['get', 'class'], ['literal', ['city', 'town', 'village', 'suburb', 'quarter', 'neighbourhood']]], ['within', JAPAN]],
@@ -74,7 +84,9 @@ window.LidMap = (function(){
   }
 
   // Lids whose markers would overlap at a whole zoom level, grouped. Each zoom level is
-  // worked out once: a lid takes every ungrouped lid within reach.
+  // worked out once: a lid takes every ungrouped lid within reach. Stops of the trip
+  // stay on their own, with their number, and show their cover when there is room.
+  // Where they are packed together, only some have a number and the rest are dots.
   function groupsAt(zoom){
     if(groups[zoom]) return groups[zoom];
     var size = 512 * Math.pow(2, zoom);
@@ -83,7 +95,19 @@ window.LidMap = (function(){
       var p = maplibregl.MercatorCoordinate.fromLngLat([m.lng, m.lat]);
       return {lid:m, x:p.x * size, y:p.y * size};
     });
-    var result = [];
+    var result = [], stops = [];
+    trip.forEach(function(m, i){ stops[i] = points.find(function(p){ return p.lid === m; }); });
+    points = points.filter(function(p){ return stops.indexOf(p) === -1; });
+    // The first and last stop get their number before the others
+    var numbered = [];
+    stops.slice(0, 1).concat(stops.slice(-1), stops).forEach(function(p){
+      if(numbered.every(function(q){ return Math.hypot(p.x - q.x, p.y - q.y) > 34; })) numbered.push(p);
+    });
+    stops.forEach(function(p, i){
+      var room = zoom >= COVER_ZOOM && stops.every(function(q){ return q === p || Math.hypot(p.x - q.x, p.y - q.y) > reach; });
+      var dot = numbered.indexOf(p) === -1;
+      result.push({covers:room, stop:i + 1, dot:dot, key:'stop' + (i + 1) + (room ? 'c' : dot ? 'd' : '') + p.lid.id, lids:[p.lid], at:{lng:p.lid.lng, lat:p.lid.lat}});
+    });
     while(points.length){
       var first = points[0], near = [], rest = [];
       points.forEach(function(p){ (Math.hypot(p.x - first.x, p.y - first.y) <= reach ? near : rest).push(p); });
@@ -115,23 +139,24 @@ window.LidMap = (function(){
     var done = visited === list.length;
     var single = list.length === 1;
     var content = single ? icon(done ? 'ball' : 'pin') : list.length;
-    var type = single ? 'lid-pin' : 'lid-group';
+    var type = single ? 'lid-pin' : 'lid-group', stop = item.group.stop;
+    if(stop){ type = item.group.dot ? 'trip-stop dot' : 'trip-stop'; content = item.group.dot ? '' : stop; }
     if(item.group.covers){
       type = 'lid-cover';
       if(!item.cover){
         // the ball shows until the cover has loaded on top of it
-        item.el.innerHTML = icon('ball') + '<img ' + coverAttrs(list[0], DEPLOYED) + ' alt="" draggable="false"><span class="badge"></span>';
+        item.el.innerHTML = icon('ball') + '<img ' + smallCoverAttrs(list[0]) + ' alt="" draggable="false"><span class="badge"></span>';
         item.cover = true;
       }
       var badge = item.el.querySelector('.badge');
-      badge.hidden = single && !done;
-      badge.innerHTML = single ? icon('ball') : list.length;
+      badge.hidden = single && !done && !stop;
+      badge.innerHTML = stop || (single ? icon('ball') : list.length);
     } else {
       item.el.innerHTML = content;
     }
-    item.el.className = type + (done ? ' visited' : '') + (single && selected === list[0] ? ' selected' : '');
-    item.el.setAttribute('aria-label', single ? list[0].name + ', ' + list[0].prefecture + (done ? ', visited' : '') :
-      list.length + ' lids, ' + visited + ' visited. Zoom in');
+    item.el.className = type + (stop ? ' stop' : '') + (done ? ' visited' : '') + (single && selected === list[0] ? ' selected' : '');
+    item.el.setAttribute('aria-label', (stop ? 'Stop ' + stop + ': ' : '') + (single ? list[0].name + ', ' + list[0].prefecture + (done ? ', visited' : '') :
+      list.length + ' lids, ' + visited + ' visited. Zoom in'));
   }
 
   // Adds the markers on screen and removes the others
@@ -199,15 +224,17 @@ window.LidMap = (function(){
   }
 
   function showCard(){
-    var m = selected, visited = isVisited(m.id);
+    var m = selected, visited = isVisited(m.id), added = inTrip(m.id);
     card.hidden = false;
-    placeCard();
-    card.innerHTML = '<a class="lid-card-link" href="' + lidPath(m) + '"><img ' + coverAttrs(m, DEPLOYED) + ' alt="' + m.name + ' manhole cover">' +
+    card.innerHTML = '<a class="lid-card-link" href="' + lidPath(m) + '"><img ' + coverAttrs(m, DEPLOYED) + ' style="background-image:url(' + smallCover(m) + ')" alt="' + m.name + ' manhole cover">' +
       '<strong>' + m.name + '</strong><small>' + m.prefecture + '</small></a>' +
       '<a class="detail-btn secondary" href="' + lidPath(m) + '">See details</a>' +
       '<button type="button" class="detail-btn ' + (visited ? 'visited' : 'primary') + '" data-visit>' +
       icon(visited ? 'check' : 'ball') + (visited ? 'Visited' : 'Mark visited') + '</button>' +
+      '<button type="button" class="detail-btn ' + (added ? 'visited' : 'secondary') + '" data-trip>' +
+      icon(added ? 'check' : 'route') + (added ? 'In your trip' : 'Add to trip') + '</button>' +
       '<button type="button" class="lid-card-close" data-close aria-label="Close">' + icon('close') + '</button>';
+    placeCard();
   }
 
   // The preview stands on the lid's spot and moves with the map
@@ -218,6 +245,7 @@ window.LidMap = (function(){
   }
 
   function select(m, move){
+    if(m) onSelect();
     selected = m;
     if(m) showCard(); else card.hidden = true;
     Object.keys(markers).forEach(function(key){ drawMarker(markers[key]); });
@@ -225,21 +253,28 @@ window.LidMap = (function(){
     onMove();
   }
 
-  // Leaves room above the lid for its preview
+  // Puts the preview in the middle of the map, or of the part beside the trip
   function cardOffset(){
-    return [0, Math.min(170, map.getContainer().clientHeight / 2 - 30)];
+    return [panelWidth() / 2, Math.min(card.offsetHeight / 2 + 25, map.getContainer().clientHeight / 2 - 30)];
   }
 
-  function fit(list, instant){
+  // Space the open trip panel takes from the map: its left side, or on phones its bottom
+  function panelBox(){ return document.querySelector('.trip').getBoundingClientRect(); }
+  function isSmall(){ return map.getContainer().clientWidth <= 700; }
+  function panelWidth(){ return isSmall() ? 0 : panelBox().width; }
+
+  function fit(list, instant, maxZoom){
     var bounds = new maplibregl.LngLatBounds();
     // The Ogasawara islands are in Tokyo, but 1,000 km out at sea
     var near = list.filter(function(m){ return !(m.lat < 30 && m.lng > 140); });
     (near.length ? near : list).forEach(function(m){ bounds.extend([m.lng, m.lat]); });
-    map.fitBounds(bounds, {padding:padding(), maxZoom:17, animate:!instant});
+    var options = {padding:padding(), maxZoom:maxZoom || 17, animate:!instant};
+    if(maxZoom){ options.linear = true; options.duration = 700; }
+    map.fitBounds(bounds, options);
   }
   function padding(){
-    var small = map.getContainer().clientWidth <= 700;
-    return small ? {top:100, bottom:40, left:50, right:50} : {top:110, bottom:60, left:100, right:100};
+    return isSmall() ? {top:100, bottom:40 + panelBox().height, left:50, right:50} :
+      {top:110, bottom:60, left:100 + panelWidth(), right:100};
   }
 
   function say(text){
@@ -285,9 +320,12 @@ window.LidMap = (function(){
     };
   }
 
-  // options.view: {center, zoom} to start from. options.onMove: called when the view changes
+  // options.view: {center, zoom} to start from. options.onMove, onSelect, onTrip: called
+  // when the view changes, a lid's preview opens, and a lid joins or leaves the trip
   function create(root, options){
     onMove = options.onMove;
+    onSelect = options.onSelect;
+    onTrip = options.onTrip;
     card = root.querySelector('.lid-card');
     status = root.querySelector('.street-status');
     map = new maplibregl.Map({
@@ -337,6 +375,7 @@ window.LidMap = (function(){
       if('locate' in button.dataset) locate(button);
       if('close' in button.dataset) select(null);
       if('visit' in button.dataset){ toggleVisited(selected.id); redrawMarkers(); card.querySelector('[data-visit]').focus(); }
+      if('trip' in button.dataset){ toggleTrip(selected.id); onTrip(); showCard(); card.querySelector('[data-trip]').focus(); }
     });
     // The colors follow the light/dark switch
     new MutationObserver(function(){ map.setStyle(mapStyle()); })
@@ -350,10 +389,23 @@ window.LidMap = (function(){
     showLid: function(m){
       map.jumpTo({center:[m.lng, m.lat], zoom:14});
       select(m, false);
-      map.panBy([0, -cardOffset()[1]], {animate:false});
+      map.panBy(cardOffset().map(function(n){ return -n; }), {animate:false});
     },
     showLids: function(list){ select(null); fit(list, true); },
     select: function(m){ select(m, false); },
+    goTo: function(m){
+      select(m, false);
+      map.easeTo({center:[m.lng, m.lat], zoom:Math.max(map.getZoom(), 13), offset:cardOffset(), duration:600});
+    },
+    showPlaces: function(places){ if(places.length) fit(places, false, 14); },
+    drawTrip: function(stops, line){
+      trip = stops;
+      tripLine = line;
+      groups = {};
+      showMarkers();
+      var draw = function(){ map.getSource('trip').setData(tripShape()); };
+      if(map.getSource('trip')) draw(); else map.once('style.load', draw);
+    },
     state: function(){ return {center:map.getCenter().toArray(), zoom:map.getZoom(), lid:selected && selected.id}; }
   };
 })();

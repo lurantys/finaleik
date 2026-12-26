@@ -15,6 +15,7 @@
   --frame: 0 calc(-1 * var(--px)) 0 var(--line), 0 var(--px) 0 var(--line),
     calc(-1 * var(--px)) 0 0 var(--line), var(--px) 0 0 var(--line);
   --tabbar: 0px;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23888' d='M0 0h7v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z'/%3E%3C/svg%3E");
 }
 
 [data-theme="dark"] {
@@ -290,7 +291,7 @@ main {
   padding: 0 44px 0 14px;
   cursor: pointer;
   text-overflow: ellipsis;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23888' d='M0 0h7v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z'/%3E%3C/svg%3E");
+  background-image: var(--arrow);
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 14px 8px;
@@ -315,6 +316,13 @@ main {
   font-size: 12px;
   color: var(--muted);
   margin-bottom: 18px;
+}
+
+/* The small cover fills in for the full one while it loads */
+.card img,
+.detail-left img,
+.lid-card img {
+  background-size: cover;
 }
 
 /* Lid cards */
@@ -344,7 +352,7 @@ main {
   object-fit: cover;
   display: block;
   border-radius: 50%;
-  background: var(--surface-2);
+  background-color: var(--surface-2);
 }
 
 .card .info {
@@ -433,11 +441,16 @@ main {
 }
 
 /* Switch between the region map and the street map */
-.map-switch {
+.map-top {
   position: absolute;
   top: 23px;
   left: 23px;
   z-index: 5;
+  display: flex;
+  gap: 18px;
+}
+
+.map-switch {
   display: flex;
   background: var(--surface);
   box-shadow: var(--frame);
@@ -459,6 +472,261 @@ main {
 .map-switch [aria-pressed="true"] {
   background: var(--yellow);
   color: var(--ink);
+}
+
+.trip-button {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 0;
+  font-size: 13px;
+  cursor: pointer;
+  background: var(--surface);
+  box-shadow: var(--frame);
+}
+
+.street-open .trip-button {
+  display: flex;
+}
+
+.trip-button .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.trip-button[aria-expanded="true"] {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.trip-button span {
+  min-width: 24px;
+  padding: 0 5px;
+  font-size: 12px;
+  letter-spacing: 0;
+  color: #fff;
+  background: #c93628;
+}
+
+/* Trip planner */
+.trip {
+  position: absolute;
+  z-index: 4;
+  top: 88px;
+  left: 23px;
+  width: 340px;
+  max-height: calc(100% - 128px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  box-shadow: var(--frame);
+}
+
+.trip-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  color: var(--ink);
+  background: var(--yellow);
+  border-bottom: var(--px) solid var(--line);
+}
+
+.trip-head > div {
+  flex: 1;
+}
+
+.trip-head h2 {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.trip-head p {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.trip-head .detail-btn {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.trip-head .detail-btn .icon {
+  margin-top: 0;
+}
+
+.trip-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px 16px;
+}
+
+.trip-message:empty {
+  display: none;
+}
+
+.trip-message,
+.trip-empty {
+  margin-bottom: 14px;
+  font-size: 11px;
+}
+
+.trip-message {
+  color: var(--link);
+}
+
+.trip-field {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* 16px stops iOS from zooming the page when a field is focused */
+.trip-field select {
+  display: block;
+  width: calc(100% - 6px);
+  min-height: 44px;
+  margin: 7px 3px 3px;
+  padding: 0 34px 0 10px;
+  border: 0;
+  border-radius: 0;
+  font-size: 16px;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  color: var(--text);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--surface) var(--arrow) no-repeat right 10px center / 14px 8px;
+  box-shadow: var(--frame);
+}
+
+.trip-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 6px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.trip-check input {
+  width: 20px;
+  height: 20px;
+  margin: 3px;
+  flex-shrink: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  background: var(--surface);
+  box-shadow: var(--frame);
+}
+
+.trip-check input:checked {
+  background: #ee4b3a;
+  border: 4px solid var(--surface);
+}
+
+.trip-body ol {
+  margin: 4px 0 16px;
+  list-style: none;
+}
+
+.trip-body li {
+  display: flex;
+  align-items: center;
+}
+
+.trip-body li + li {
+  border-top: 2px solid var(--surface-2);
+}
+
+.trip-stop-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border: 0;
+  text-align: left;
+  background: none;
+  cursor: pointer;
+}
+
+.trip-stop-link b {
+  min-width: 26px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 24px;
+  text-align: center;
+  letter-spacing: 0;
+  color: #fff;
+  background: #c93628;
+}
+
+.trip-stop-link img {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--surface-2);
+}
+
+.trip-stop-link span {
+  min-width: 0;
+}
+
+.trip-stop-link strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.trip-stop-link small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.trip-remove {
+  width: 44px;
+  height: 44px;
+  margin-right: -14px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  color: var(--muted);
+  background: none;
+  cursor: pointer;
+}
+
+.trip-remove .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.trip-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.trip-link {
+  margin-top: 14px;
+  font-size: 12px;
 }
 
 /* Street map: covers the area below the header */
@@ -555,6 +823,33 @@ main {
   background: var(--yellow);
 }
 
+/* A stop of the trip: its number, above the other markers */
+.street-markers .trip-stop {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #fff;
+  background: #c93628;
+  box-shadow: var(--frame);
+}
+
+.street-markers .trip-stop.dot {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+}
+
+.street-markers .stop {
+  z-index: 2;
+}
+
+.street-markers .stop.dot {
+  z-index: 1;
+}
+
 /* Zoomed in: the cover itself, framed like a card, with a foot on the spot */
 .street-markers .lid-cover {
   width: 66px;
@@ -615,7 +910,7 @@ main {
   box-shadow: 0 0 0 3px var(--line);
 }
 
-.lid-cover.visited .badge {
+.lid-cover.visited:not(.stop) .badge {
   color: var(--ink);
   background: var(--yellow);
 }
@@ -743,7 +1038,7 @@ main {
   height: 150px;
   margin: 0 auto 10px;
   border-radius: 50%;
-  background: var(--surface-2);
+  background-color: var(--surface-2);
 }
 
 .lid-card strong {
@@ -1443,9 +1738,28 @@ body:has(dialog[open]) {
     padding: 72px 10px calc(var(--tabbar) + 12px);
   }
 
-  .map-switch {
+  .map-top {
     top: 15px;
     left: 15px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .trip-button {
+    padding: 6px 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  /* A sheet at the bottom, so the route stays in view above it */
+  .street .trip {
+    top: auto;
+    left: 3px;
+    right: 3px;
+    bottom: 0;
+    width: auto;
+    max-height: 52%;
   }
 
   .map-switch button {

@@ -34,6 +34,29 @@ function isVisited(id){
   return getVisited().indexOf(String(id)) !== -1;
 }
 
+// The trip: ids of its stops, the stop to start from ('' = any, 'here' = the
+// visitor's location) and whether it ends where it started
+function getTrip(){
+  var t = localStorage.getItem('trip');
+  return t ? JSON.parse(t) : {stops:[], start:'', loop:false};
+}
+function changeTrip(change){
+  var trip = getTrip();
+  change(trip);
+  localStorage.setItem('trip', JSON.stringify(trip));
+}
+function toggleTrip(id){
+  id = Number(id);
+  changeTrip(function(trip){
+    var i = trip.stops.indexOf(id);
+    if(i === -1) trip.stops.push(id); else trip.stops.splice(i, 1);
+    if(trip.stops.indexOf(trip.start) === -1 && trip.start !== 'here') trip.start = '';
+  });
+}
+function inTrip(id){
+  return getTrip().stops.indexOf(Number(id)) !== -1;
+}
+
 // "Farfetch'd", "farfetchd" and "Flabébé", "flabebe" should all match
 function searchKey(text){
   return text.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -60,6 +83,20 @@ function renderGrid(container, list, getNotes){
     return lidCard(m, DEPLOYED, getNotes ? getNotes(m) : []);
   }).join('');
   showVisited(container);
+  showSmallCovers(container);
+}
+
+// Puts the small cover behind the full one, to look at while that loads or if it fails. Only for
+// cards on or near the screen, so long lists don't load hundreds at once.
+var nearScreen = new IntersectionObserver(function(entries){
+  entries.forEach(function(entry){
+    if(!entry.isIntersecting) return;
+    nearScreen.unobserve(entry.target);
+    if(!entry.target.naturalWidth) entry.target.style.backgroundImage = 'url(' + entry.target.dataset.small + ')';
+  });
+}, {rootMargin:'600px'});
+function showSmallCovers(container){
+  container.querySelectorAll('img[data-small]').forEach(function(img){ nearScreen.observe(img); });
 }
 
 // Adds or removes the "visited" badge on the lid cards inside a container

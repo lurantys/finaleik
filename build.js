@@ -7,8 +7,8 @@ var shared = require('./shared.js');
 // The site's address. Change it here when it moves to another domain.
 var SITE = 'https://meguri-murex.vercel.app';
 var OUT = path.join(__dirname, 'dist');
-var STATIC = ['data.js', 'shared.js', 'app.js', 'lid.js', 'lidmap.js', 'map.js', 'regions.json', 'sw.js',
-  'style.css', 'fonts.css', 'fonts', 'assets', 'vendor'];
+var STATIC = ['data.js', 'shared.js', 'app.js', 'lid.js', 'lidmap.js', 'route.js', 'trip.js', 'map.js', 'regions.json', 'sw.js',
+  'style.css', 'fonts.css', 'fonts', 'covers', 'assets', 'vendor'];
 var PAGES = ['index.html', 'prefectures.html', 'collection.html', 'about.html', 'detail.html'];
 // Vercel sets VERCEL while building. Its smaller covers only exist there.
 var ON_VERCEL = !!process.env.VERCEL;
@@ -60,6 +60,7 @@ function lidPage(template, m){
     url: SITE + shared.lidPath(m),
     image: escapeHtml(m.image),
     cover: shared.coverAttrs(m, ON_VERCEL),
+    smallCover: shared.smallCover(m),
     position: m.lat + ',' + m.lng,
     pokemon: m.pokemon.map(function(name){
       return '<li><a href="/index.html?q=' + encodeURIComponent(name) + '">' + escapeHtml(name) + '</a></li>';

@@ -11,6 +11,7 @@
   <link rel="apple-touch-icon" href="assets/icon.png">
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
   <title>Map | Meguri</title>
+  <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
   <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');</script>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
@@ -27,9 +28,12 @@
     <a href="about.html" aria-label="About"><i data-icon="dex"></i><span class="nav-long">About</span><span class="nav-short">About</span></a>
   </nav>
   <main>
-    <div class="map-switch" role="group" aria-label="Map type">
-      <button type="button" data-view="regions" aria-pressed="true">Regions</button>
-      <button type="button" data-view="street" aria-pressed="false">All lids</button>
+    <div class="map-top">
+      <div class="map-switch" role="group" aria-label="Map type">
+        <button type="button" data-view="regions" aria-pressed="true">Regions</button>
+        <button type="button" data-view="street" aria-pressed="false">All lids</button>
+      </div>
+      <button id="tripButton" class="trip-button" type="button" aria-expanded="false" aria-controls="trip"><i data-icon="route"></i>Trip<span hidden></span></button>
     </div>
     <div class="map-intro">
       <img src="assets/pikachu.png" alt="">
@@ -47,6 +51,7 @@
         <button type="button" data-locate aria-label="Show where I am"><i data-icon="target"></i></button>
       </div>
       <div class="lid-card" hidden></div>
+      <section id="trip" class="trip" aria-label="My trip" hidden></section>
       <p class="street-credit"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">&copy; OpenMapTiles</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">&copy; OpenStreetMap</a></p>
     </div>
     <dialog id="regionDialog" class="region-dialog" aria-labelledby="regionName">
@@ -65,6 +70,8 @@
   <script src="map.js"></script>
   <script src="shared.js"></script>
   <script src="app.js"></script>
+  <script src="route.js"></script>
+  <script src="trip.js"></script>
   <script>
     var map = window.JAPAN_MAP;
     var cols = map.rows[0].length, rows = map.rows.length;
@@ -211,7 +218,8 @@
     dialog.addEventListener('click', function(e) {
       if (e.target === dialog) closeRegion();
     });
-    // The street map: #lids shows every lid, #lids-kanto a region, #lid-495 one lid.
+    // The street map: #lids shows every lid, #lids-kanto a region, #lid-495 one lid,
+    // #trip the trip planner.
     // Its position is kept in the history entry, so Back from a lid restores it.
     var street = byId('street');
     var streetReady = null;
@@ -220,6 +228,7 @@
       return new Promise(function(resolve, reject) {
         var script = document.createElement('script');
         script.src = src;
+        script.async = false; // downloaded together, but run in order
         script.onload = resolve;
         script.onerror = function() { script.remove(); reject(); };
         document.head.appendChild(script);
@@ -228,23 +237,47 @@
 
     function saveStreet() {
       if (street.hidden) return;
-      history.replaceState({ street: LidMap.state() }, '', '#lids');
+      var state = LidMap.state();
+      state.trip = TripPlanner.isOpen();
+      history.replaceState({ street: state }, '', '#lids');
     }
 
+    // On phones there is only room for the trip or a lid's preview, not both
+    function isPhone() { return window.matchMedia('(max-width: 700px)').matches; }
+    function makeRoom() {
+      if (isPhone() && TripPlanner.isOpen()) TripPlanner.open(false);
+    }
+
+    var lib = 'vendor/maplibre-5.24.2/maplibre-gl';
+
+    // Fetches the street map's files while nothing else is going on, so it opens faster
+    window.addEventListener('load', function() {
+      if (streetReady || (navigator.connection && navigator.connection.saveData)) return;
+      [lib + '.js', lib + '.css', 'lidmap.js', 'regions.json'].forEach(function(file) {
+        document.head.insertAdjacentHTML('beforeend', '<link rel="prefetch" href="' + file + '">');
+      });
+    });
+
     function loadStreet(view) {
-      var lib = 'vendor/maplibre-5.24.2/maplibre-gl';
       if (!byId('mapCss')) document.head.insertAdjacentHTML('beforeend', '<link id="mapCss" rel="stylesheet" href="' + lib + '.css">');
-      return Promise.all([loadScript(lib + '.js'), document.fonts.load('13px PokemonGB')]).then(function() {
-        return loadScript('lidmap.js');
-      }).then(function() {
-        LidMap.create(street, { view: view, onMove: saveStreet });
+      return Promise.all([loadScript(lib + '.js'), loadScript('lidmap.js'), document.fonts.load('13px PokemonGB')]).then(function() {
+        LidMap.create(street, { view: view, onMove: saveStreet, onSelect: makeRoom, onTrip: TripPlanner.render });
+        TripPlanner.create(byId('trip'), byId('tripButton'), {
+          draw: LidMap.drawTrip,
+          fit: LidMap.showPlaces,
+          show: LidMap.goTo,
+          onToggle: function() {
+            if (TripPlanner.isOpen() && isPhone()) LidMap.select(null);
+            saveStreet();
+          }
+        });
         street.querySelector('.street-status').hidden = true;
       });
     }
 
     function syncView() {
       var hash = window.location.hash;
-      var target = hash.match(/^#(?:lids(?:-([a-z-]+))?|lid-(\d+))$/);
+      var target = hash.match(/^#(?:trip|lids(?:-([a-z-]+))?|lid-(\d+))$/);
       var saved = history.state && history.state.street;
       street.hidden = !target;
       document.body.classList.toggle('street-open', !!target);
@@ -263,6 +296,10 @@
         if (target[2] && lid) LidMap.showLid(lid);
         else if (target[1]) LidMap.showLids(lids.filter(function(m) { return regionOf[m.prefecture] === target[1]; }));
         else if (first && lid) LidMap.select(lid);
+        if (hash === '#trip') {
+          TripPlanner.open(true);
+          TripPlanner.fit();
+        } else if (first && saved && saved.trip) TripPlanner.open(true);
         LidMap.refresh();
       }).catch(function() {
         streetReady = null;
@@ -279,7 +316,7 @@
     window.addEventListener('hashchange', syncView);
     window.addEventListener('pageshow', function(e) {
       if (!e.persisted) return;
-      if (!street.hidden && window.LidMap) LidMap.refresh();
+      if (!street.hidden && window.LidMap) { LidMap.refresh(); TripPlanner.render(); }
       if (!dialog.open) return;
       var top = byId('regionLids').scrollTop;
       syncDialog();
