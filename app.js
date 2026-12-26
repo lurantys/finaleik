@@ -83,6 +83,15 @@ function formatKm(km){
   return (km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString('en-US')) + ' km away';
 }
 
+// Up to `count` lids within `maxKm` of a given one, nearest first
+function nearbyLids(lid, count, maxKm){
+  return window.ALL_MANHOLES.filter(function(m){ return m.id !== lid.id; })
+    .map(function(m){ return {lid:m, km:distanceKm(lid.lat, lid.lng, m.lat, m.lng)}; })
+    .filter(function(n){ return n.km <= maxKm; })
+    .sort(function(a, b){ return a.km - b.km; })
+    .slice(0, count);
+}
+
 // Covers are ~150 KB PNGs. Once deployed, Vercel serves them as ~30 KB WebPs
 // (see vercel.json) and sw.js keeps them on the device. Locally, or if that
 // fails, the original is used.
@@ -97,6 +106,12 @@ function coverAttrs(m){
 
 if(DEPLOYED && 'serviceWorker' in navigator){
   navigator.serviceWorker.register('/sw.js').catch(function(){});
+}
+
+// Browsers may show the page exactly as it was left when the user comes back to
+// it, so anything that depends on visited lids has to be drawn again
+function onReturn(update){
+  window.addEventListener('pageshow', function(e){ if(e.persisted) update(); });
 }
 
 // getNotes (optional) returns extra lines to show on a lid's card

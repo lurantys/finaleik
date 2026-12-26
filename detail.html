@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta property="og:title" content="Meguri | Every Poké Lid in Japan">
   <meta property="og:description" content="Browse, search, and locate all Pokemon manhole covers">
-  <meta property="og:image" content="https://pokelidstrak.vercel.app/assets/preview.png">
+  <meta property="og:image" content="https://meguri-murex.vercel.app/assets/preview.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/icon-32.png" sizes="32x32">
   <link rel="icon" href="assets/icon.png" sizes="192x192">
@@ -54,7 +54,18 @@
           '<div class="map-wrap"><iframe src="https://www.google.com/maps?q=' + m.lat + ',' + m.lng + '&z=15&output=embed" title="Map of ' + m.name + '" allowfullscreen loading="lazy"></iframe></div>' +
           '<a class="detail-btn primary" href="https://www.google.com/maps?q=' + m.lat + ',' + m.lng + '" target="_blank" rel="noopener">' + icon('out') + 'Open in Google Maps</a></div>';
       }
-      dc.innerHTML = '<div class="detail-layout">' + left + right + '</div>';
+      // A few remote islands have no other lid around
+      var nearby = nearbyLids(m, 6, 100);
+      dc.innerHTML = '<div class="detail-layout">' + left + right + '</div>' + (nearby.length ?
+        '<section class="nearby"><h2 class="page-title">Nearby lids</h2><div id="nearby" class="nearby-grid"></div></section>' : '');
+
+      function renderNearby() {
+        if (!nearby.length) return;
+        renderGrid(byId('nearby'), nearby.map(function(n) { return n.lid; }), function(lid) {
+          return [formatKm(distanceKm(m.lat, m.lng, lid.lat, lid.lng))];
+        });
+      }
+      renderNearby();
 
       function renderVisitButton() {
         var visited = isVisited(id);
@@ -67,6 +78,10 @@
         renderVisitButton();
       });
       renderVisitButton();
+      onReturn(function() {
+        renderNearby();
+        renderVisitButton();
+      });
 
       // Return to the previous list (keeps the prefecture filter and scroll position)
       byId('back').addEventListener('click', function(e) {

@@ -6,7 +6,7 @@
 
 Every Poké Lid in Japan. Find them, visit them, collect them.
 
-**[Open Meguri →](https://pokelidstrak.vercel.app)**
+**[Open Meguri →](https://meguri-murex.vercel.app)**
 
 <br>
 

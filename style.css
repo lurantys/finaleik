@@ -857,6 +857,17 @@ body:has(dialog[open]) {
   min-width: 0;
 }
 
+.nearby {
+  margin-top: 40px;
+}
+
+.nearby-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
+  padding: 0 3px;
+}
+
 .map-wrap {
   margin: 3px 3px 19px;
   aspect-ratio: 4 / 3;
@@ -942,6 +953,10 @@ body:has(dialog[open]) {
   .detail-left img {
     max-width: 400px;
     margin: 0 auto;
+  }
+
+  .nearby-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -1113,6 +1128,15 @@ body:has(dialog[open]) {
 
   .detail-left img {
     max-width: 300px;
+  }
+
+  .nearby {
+    margin-top: 28px;
+  }
+
+  .nearby-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
 
   .btn-row > *,
