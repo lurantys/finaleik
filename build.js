@@ -54,7 +54,7 @@ function lidPage(template, m){
     id: m.id,
     name: escapeHtml(m.name),
     prefecture: escapeHtml(m.prefecture),
-    title: escapeHtml(m.name + ' Poké Lid in ' + m.prefecture + (shares ? ': ' + m.pokemon.join(', ') : '') + ' | Meguri'),
+    shareTitle: escapeHtml(m.name + ' Poké Lid in ' + m.prefecture + (shares ? ': ' + m.pokemon.join(', ') : '') + ' | Meguri'),
     description: escapeHtml('The ' + m.name + ' Poké Lid in ' + m.prefecture + ', Japan, features ' + sentenceList(m.pokemon) + '. See its exact location' + (nearby.length ? ' and other lids nearby.' : '.')),
     url: SITE + shared.lidPath(m),
     image: escapeHtml(m.image),
