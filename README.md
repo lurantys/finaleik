@@ -62,12 +62,11 @@ Then open <http://localhost:8000>.
 <br>
 
 <div align="center">
-<sub>
 
-Lid data and images from [Pokémon Local Acts](https://local.pokemon.jp/en/manhole/) · Map outlines from [Natural Earth](https://www.naturalearthdata.com/)
+<sub>Lid data and images from [Pokémon Local Acts](https://local.pokemon.jp/en/manhole/) · Map outlines from [Natural Earth](https://www.naturalearthdata.com/)</sub>
 
-A fan-made project, not affiliated with The Pokémon Company or Nintendo.<br>
-Final project for WDV Spring 2026.
+<sub>A fan-made project, not affiliated with The Pokémon Company or Nintendo.</sub>
 
-</sub>
+<sub>Final project for WDV Spring 2026.</sub>
+
 </div>
