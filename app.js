@@ -128,21 +128,26 @@ function buildPrefFilter(select, selected){
 }
 
 // Theme toggle
-function setTheme(theme) {
+function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem('theme', theme);
   var el = byId('themeToggle');
   if (el) el.querySelector('img').src = theme === 'dark' ? '/assets/lightmode.png' : '/assets/darkmode.png';
 }
 
 function toggleTheme() {
   var current = document.documentElement.getAttribute('data-theme') || 'light';
-  setTheme(current === 'dark' ? 'light' : 'dark');
+  var theme = current === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('theme', theme);
+  applyTheme(theme);
 }
 
 (function() {
-  var saved = localStorage.getItem('theme') || 'light';
-  setTheme(saved);
+  function syncTheme(){ applyTheme(localStorage.getItem('theme') || 'light'); }
+  syncTheme();
+  onReturn(syncTheme);
+  window.addEventListener('storage', function(e){
+    if(e.key === 'theme' || e.key === null) syncTheme();
+  });
   var el = byId('themeToggle');
   if (el) el.addEventListener('click', toggleTheme);
 })();
